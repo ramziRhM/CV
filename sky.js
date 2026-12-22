@@ -104,32 +104,6 @@
         float centerHalo = exp(-dot(uv * vec2(1.0, 1.0), uv * vec2(1.0, 1.0)) * 3.8);
         sky += vec3(0.08, 0.14, 0.22) * centerHalo * 0.42;
 
-        // ---- 3D Orbiting Mini-Planets ----
-        // Planet 1: Tiny Saturn-like golden world (upper-left sky)
-        vec2 p1c = vec2(-0.62 * aspect * 0.55, 0.28) + par * 1.4 + vec2(sin(uTime * 0.22) * 0.025, cos(uTime * 0.18) * 0.015);
-        vec2 rd = (uv - p1c);
-        vec2 ringP = vec2(rd.x * 0.92 + rd.y * 0.39, -rd.x * 0.39 + rd.y * 0.92);
-        float ringD = length(vec2(ringP.x, ringP.y * 3.8));
-        float ringMask = smoothstep(0.036, 0.043, ringD) * (1.0 - smoothstep(0.062, 0.072, ringD));
-        vec4 pl1 = planet(uv, p1c, 0.031, vec3(0.84, 0.69, 0.48), vec3(0.98, 0.86, 0.62), vec2(0.8, 0.5));
-        sky = mix(sky, vec3(0.85, 0.75, 0.56), ringMask * 0.52);
-        sky = mix(sky, pl1.rgb, pl1.a);
-
-        // Planet 2: Tiny icy sapphire planet (lower-left sky)
-        vec2 p2c = vec2(-0.56 * aspect * 0.62, -0.24) + par * 1.9 + vec2(cos(uTime * 0.28) * 0.02, sin(uTime * 0.24) * 0.02);
-        vec4 pl2 = planet(uv, p2c, 0.021, vec3(0.36, 0.68, 0.86), vec3(0.68, 0.92, 1.0), vec2(0.7, 0.6));
-        sky = mix(sky, pl2.rgb, pl2.a);
-
-        // Planet 3: Tiny warm terracotta Mars-like planet (mid-right outer sky)
-        vec2 p3c = vec2(0.59 * aspect * 0.65, -0.14) + par * 1.6 + vec2(sin(uTime * 0.19 + 1.5) * 0.022, cos(uTime * 0.21) * 0.018);
-        vec4 pl3 = planet(uv, p3c, 0.024, vec3(0.78, 0.40, 0.28), vec3(1.0, 0.68, 0.46), vec2(-0.6, 0.7));
-        sky = mix(sky, pl3.rgb, pl3.a);
-
-        // Planet 4: Distant lilac speck world (top center-left)
-        vec2 p4c = vec2(-0.24 * aspect * 0.52, 0.37) + par * 0.9 + vec2(cos(uTime * 0.14) * 0.016, sin(uTime * 0.15) * 0.01);
-        vec4 pl4 = planet(uv, p4c, 0.012, vec3(0.64, 0.56, 0.82), vec3(0.88, 0.80, 1.0), vec2(0.6, 0.5));
-        sky = mix(sky, pl4.rgb, pl4.a);
-
         // Subtle shooting star sweeping across the sky
         float stPhase = fract(uTime * 0.12);
         float active = step(stPhase, 0.18);
