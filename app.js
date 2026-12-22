@@ -7,9 +7,9 @@
   'use strict';
 
   const STORAGE_KEY = 'chikhi_ramzi_cv3d_contacts_v3';
-  const TOTAL_FRAMES = 80;
-  const ROT_COUNT = 42;
-  const PHONE_START = 41;
+  const TOTAL_FRAMES = 240;
+  const ROT_COUNT = 125;
+  const PHONE_START = 124;
   const PHONE_END = TOTAL_FRAMES - 1;
   const FRAME_SIZE = 720;
 
@@ -428,7 +428,7 @@
     }
   }
   function esc(s) { return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
-  function frameUrl(idx) { return `frames/frame_${String(idx + 1).padStart(3, '0')}.webp?v=16`; }
+  function frameUrl(idx) { return `frames/frame_${String(idx + 1).padStart(3, '0')}.webp?v=17`; }
   function mod(n, m) { return ((n % m) + m) % m; }
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function smoothstep(t) { const x = clamp01(t); return x * x * (3 - 2 * x); }
@@ -833,13 +833,13 @@
     if (ready) drawBlended(fi, bn, ba);
 
     /* Déclenchement VERROUILLÉ À L'IMAGE EXACTE du retournement du téléphone :
-       - index 62..65 (anciennes frames 190..197) : le téléphone se retourne face caméra
-       - Déploiement immédiat des 12 coordonnées & WebGL, puis rétraction au rangement ! */
+       - frame_190 (index 189) : début exact du retournement vers nous
+       - frame_197 (index 196) : écran face caméra -> déploiement complet des coordonnées & WebGL ! */
     let targetWebgl = 0.08;
     let targetHolo = 0;
 
-    if (fi >= 62) {
-      const k = smoothstep((fi + ba - 62) / 3.2);
+    if (fi >= 189) {
+      const k = smoothstep((fi + ba - 189) / 8);
       targetHolo = k;
       targetWebgl = 0.14 + 0.86 * k;
     } else if (p >= 0.14 && p <= 0.94) {
