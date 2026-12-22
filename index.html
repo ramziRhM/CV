@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1b18'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='%2357d6e6' stroke-width='2.5'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23f4d89e' font-family='Georgia,serif' font-size='26' font-weight='bold'%3ECR%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
   <!-- Préchargeur des 240 images WebP -->
@@ -44,7 +44,6 @@
 
     <div class="hud-actions">
       <div class="hud-phase" id="phaseLabel">360° · Souris</div>
-      <button class="hud-btn ghost" id="btnEditContacts" title="Personnaliser mes coordonnées">Éditer</button>
     </div>
   </header>
 
@@ -100,7 +99,25 @@
     <!-- Canvas 2D fixe centré (720×720 max, halo fondu dans le ciel WebGL) -->
     <div class="canvas-shell" id="canvasShell">
       <canvas id="characterCanvas" width="720" height="720"></canvas>
+      <!-- Bouton interactif positionné exactement sur l'appareil photo du personnage -->
+      <a
+        id="cameraHotspot"
+        class="camera-hotspot"
+        href="https://www.instagram.com/art__stronomie/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Ouvrir mes belles prises photo sur Instagram (@art__stronomie)"
+      >
+        <span class="cam-ring"></span>
+        <span class="cam-label">
+          <strong>📸 Mes belles prises</strong>
+          <small>@art__stronomie ↗</small>
+        </span>
+      </a>
     </div>
+
+    <!-- Flash discret déclencheur photo -->
+    <div class="shutter-flash" id="shutterFlash" aria-hidden="true"></div>
 
     <!-- Couche WebGL (ondes holographiques + 360 particules orbitales 3D) -->
     <canvas id="webglCanvas" class="webgl-layer" aria-hidden="true"></canvas>
@@ -178,14 +195,16 @@
         <label>Numéro 1 (Appel / WhatsApp / Telegram) <input name="phone" type="text" /></label>
         <label>Numéro 2 <input name="phone2" type="text" /></label>
         <label>LinkedIn <input name="linkedin" type="text" /></label>
-        <label>Instagram <input name="instagram" type="text" /></label>
+        <label>Instagram / Galerie Photo <input name="instagram" type="text" /></label>
+        <label>Lien appareil photo (belles prises) <input name="gallery" type="text" /></label>
         <label>Facebook <input name="facebook" type="text" /></label>
         <label>Snapchat (Ramsey Rhm) <input name="snapchat" type="text" /></label>
         <label>Presse 1 · El Moudjahid <input name="press1" type="text" /></label>
         <label>Web · UMMTO <input name="press2" type="text" /></label>
         <label class="span-2">Web · LWASTJ 15 <input name="press3" type="text" placeholder="https://..." /></label>
         <div class="edit-actions span-2">
-          <button type="submit" class="hud-btn">Enregistrer</button>
+          <button type="submit" class="hud-btn">Enregistrer (local)</button>
+          <button type="button" class="hud-btn ghost" id="btnCopyConfig">Copier config GitHub</button>
           <button type="button" class="hud-btn ghost" id="btnResetContacts">Réinitialiser</button>
         </div>
       </form>
@@ -196,8 +215,8 @@
   <main class="scroll-track" aria-hidden="true"></main>
 
   <script src="vendor/qrcode.min.js"></script>
-  <script src="sky.js?v=18"></script>
-  <script src="webgl.js?v=18"></script>
-  <script src="app.js?v=18"></script>
+  <script src="sky.js?v=19"></script>
+  <script src="webgl.js?v=19"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

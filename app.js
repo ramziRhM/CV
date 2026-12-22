@@ -33,6 +33,7 @@
     email: 'chikhiramzi1@gmail.com',
     linkedin: 'https://www.linkedin.com/in/ramzi-chikhi-6a1316318',
     instagram: 'https://www.instagram.com/art__stronomie/',
+    gallery: 'https://www.instagram.com/art__stronomie/',
     facebook: 'https://www.facebook.com/profile.php?id=100033254078865&sk=about',
     snapchat: 'https://www.snapchat.com/add/ramseyrhm?share_id=n0-gm0tEVW0&locale=fr-DZ',
     press1: 'https://www.elmoudjahid.dz/fr/societe/1er-festival-de-l-astronomie-tizi-ouzou-voyage-intergalactique-pour-des-enfants-sahraouis-186562',
@@ -365,6 +366,8 @@
   const canvas = document.getElementById('characterCanvas');
   const ctx = canvas.getContext('2d', { alpha: true });
   const canvasShell = document.getElementById('canvasShell');
+  const cameraHotspot = document.getElementById('cameraHotspot');
+  const shutterFlash = document.getElementById('shutterFlash');
   const skyCanvas = document.getElementById('skyCanvas');
   const moonPortal = document.getElementById('moonPortal');
   const webglCanvas = document.getElementById('webglCanvas');
@@ -591,6 +594,9 @@
 
   function renderHoloContacts() {
     brandName.textContent = contacts.fullName || 'CHIKHI Ramzi';
+    if (cameraHotspot) {
+      cameraHotspot.href = contacts.gallery || contacts.instagram || 'https://www.instagram.com/art__stronomie/';
+    }
     renderClosingQR();
     holoContainer.innerHTML = '';
     chipNodes = getContactItems().map((item, idx) => {
@@ -663,13 +669,91 @@
   document.getElementById('btnCloseDetail').addEventListener('click', () => detailBackdrop.classList.remove('open'));
   detailBackdrop.addEventListener('click', (e) => { if (e.target === detailBackdrop) detailBackdrop.classList.remove('open'); });
 
+  /* ==================== ACCÈS ADMIN PRIVÉ (BOUTON ÉDITER RETIRÉ) ====================
+     Accès réservé via : URL ?admin=1  OU  Ctrl+Shift+E  OU  triple-clic sur ton nom.
+     Protégé par le code PIN propriétaire (vérifié en SHA-256).
+     NOTE : pour une modification publique permanente visible par tous les visiteurs,
+     seul un push sur ton dépôt GitHub privé (ramziRhM/CV) peut réécrire le site en ligne. */
+  const ADMIN_PIN_HASH = '85d6385b945c0d602103db39b0b654b2af93b5127938e26a959c123f0789b948';
+  let adminUnlocked = false;
+
+  async function sha256Hex(text) {
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    return '';
+  }
+
+  async function requestAdminEdit() {
+    if (!adminUnlocked) {
+      const entered = window.prompt('Accès propriétaire — Entrez votre code PIN :');
+      if (entered === null) return;
+      const h = await sha256Hex(entered.trim());
+      if (h !== ADMIN_PIN_HASH) {
+        showToast('⛔ Accès refusé — réservé au propriétaire');
+        return;
+      }
+      adminUnlocked = true;
+    }
+    openEdit();
+  }
+
   function openEdit() {
     Object.keys(DEFAULT_CONTACTS).forEach((k) => { if (contactsForm.elements[k]) contactsForm.elements[k].value = contacts[k] || ''; });
     editBackdrop.classList.add('open');
   }
-  document.getElementById('btnEditContacts').addEventListener('click', openEdit);
+
+  const btnEditLegacy = document.getElementById('btnEditContacts');
+  if (btnEditLegacy) btnEditLegacy.addEventListener('click', requestAdminEdit);
   document.getElementById('btnCloseEdit').addEventListener('click', () => editBackdrop.classList.remove('open'));
   editBackdrop.addEventListener('click', (e) => { if (e.target === editBackdrop) editBackdrop.classList.remove('open'); });
+
+  const btnCopyConfig = document.getElementById('btnCopyConfig');
+  if (btnCopyConfig) {
+    btnCopyConfig.addEventListener('click', () => {
+      const snippet = `const DEFAULT_CONTACTS = ${JSON.stringify(contacts, null, 2)};`;
+      copyText(snippet, 'Config GitHub copiée');
+    });
+  }
+
+  // Triple-clic sur le nom en haut à gauche -> accès propriétaire discret
+  let brandClicks = 0, brandClickTimer = null;
+  document.querySelector('.hud-brand').addEventListener('click', (e) => {
+    brandClicks++;
+    clearTimeout(brandClickTimer);
+    brandClickTimer = setTimeout(() => { brandClicks = 0; }, 650);
+    if (brandClicks >= 3) {
+      e.stopPropagation();
+      brandClicks = 0;
+      requestAdminEdit();
+    }
+  });
+
+  // Flash photo discret au clic sur l'appareil photo du personnage
+  if (cameraHotspot) {
+    cameraHotspot.addEventListener('click', () => {
+      if (shutterFlash) {
+        shutterFlash.classList.remove('fire');
+        void shutterFlash.offsetWidth;
+        shutterFlash.classList.add('fire');
+      }
+      showToast('📸 Ouverture de mes belles prises…');
+    });
+  }
+
+  // Raccourci clavier secret : Ctrl + Shift + E
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') {
+      e.preventDefault();
+      requestAdminEdit();
+    }
+  });
+
+  // Détection ?admin=1 dans l'URL
+  if (new URLSearchParams(window.location.search).get('admin') === '1') {
+    setTimeout(requestAdminEdit, 450);
+  }
   contactsForm.addEventListener('submit', (e) => {
     e.preventDefault();
     for (const [k, v] of new FormData(e.target).entries()) contacts[k] = String(v).trim();
@@ -865,6 +949,19 @@
       const mx = (smoothMouseX - 0.5) * -22;
       const my = (smoothMouseY - 0.5) * -14 + Math.sin(timeSec * 0.9) * 5;
       moonPortal.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
+    }
+
+    // Suivi exact du bouton appareil photo sur le torse du personnage
+    if (cameraHotspot) {
+      // Visible uniquement quand le personnage est de face (rotation avant OU séquence téléphone)
+      const facingFrontRot = fi < 16 || fi > 108 || fi >= 124;
+      cameraHotspot.classList.toggle('is-hidden', !facingFrontRot);
+      // Interpolation douce entre la position plein-pied (56.2%, 46.8%) et le gros plan téléphone (61.5%, 67.5%)
+      const zoomT = fi <= 165 ? 0 : fi >= 198 ? 1 : smoothstep((fi - 165) / 33);
+      const camX = 56.2 + (61.5 - 56.2) * zoomT;
+      const camY = 46.8 + (67.5 - 46.8) * zoomT;
+      cameraHotspot.style.left = `${camX.toFixed(2)}%`;
+      cameraHotspot.style.top = `${camY.toFixed(2)}%`;
     }
 
     const origin = getPhoneOrigin();
