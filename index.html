@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CHIKHI Ramzi — CV Portfolio 3D &amp; WebGL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1b18'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='%2357d6e6' stroke-width='2.5'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23f4d89e' font-family='Georgia,serif' font-size='26' font-weight='bold'%3ECR%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=16" />
+</head>
+<body>
+  <!-- Préchargeur des 240 images WebP -->
+  <div class="preloader" id="preloader" role="status" aria-live="polite">
+    <div class="preloader-card">
+      <div class="preloader-ring"></div>
+      <h1>CHIKHI Ramzi · CV 3D</h1>
+      <p id="preloadText">0 / 80 images WebP</p>
+      <div class="progress-track">
+        <div class="progress-fill" id="preloadFill"></div>
+      </div>
+      <span class="preload-pct" id="preloadPct">0%</span>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Barre supérieure de navigation 3D -->
+  <header class="hud-top">
+    <div class="hud-brand" data-jump="0">
+      <span class="hud-dot"></span>
+      <span id="brandName">CHIKHI Ramzi</span>
+    </div>
+
+    <nav class="hud-nav" aria-label="Chapitres du CV">
+      <button class="nav-pill active" data-jump="0">360°</button>
+      <button class="nav-pill" data-jump="0.19">Formation</button>
+      <button class="nav-pill" data-jump="0.31">Expérience</button>
+      <button class="nav-pill accent" data-jump="0.56">Contacts</button>
+      <button class="nav-pill" data-jump="0.87">Skills &amp; Langues</button>
+    </nav>
+
+    <div class="hud-actions">
+      <div class="hud-phase" id="phaseLabel">360° · Souris</div>
+      <button class="hud-btn ghost" id="btnEditContacts" title="Personnaliser mes coordonnées">Éditer</button>
+    </div>
+  </header>
+
+  <!-- Scène fixe plein écran -->
+  <div class="stage-fixed" id="stageFixed">
+    <!-- Ciel nocturne 3D WebGL (nébuleuse, 820 étoiles, étoiles filantes & petites planètes) -->
+    <canvas id="skyCanvas" class="sky-layer" aria-hidden="true"></canvas>
+
+    <!-- Lune 3D interactive cliquable -> photos de Lune sur Instagram @art__stronomie -->
+    <a
+      id="moonPortal"
+      class="moon-portal"
+      href="https://www.instagram.com/art__stronomie/"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Voir mes photos de Lune sur Instagram (@art__stronomie)"
+    >
+      <span class="moon-halo"></span>
+      <span class="moon-orbit"></span>
+      <span class="moon-sphere">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <radialGradient id="moonGrad" cx="36%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#fffdf4" />
+              <stop offset="52%" stop-color="#dfd9c9" />
+              <stop offset="86%" stop-color="#9e9990" />
+              <stop offset="100%" stop-color="#5d5a58" />
+            </radialGradient>
+            <radialGradient id="moonShadow" cx="76%" cy="70%" r="58%">
+              <stop offset="0%" stop-color="rgba(12,18,32,0.58)" />
+              <stop offset="100%" stop-color="rgba(12,18,32,0)" />
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="56" fill="url(#moonGrad)" />
+          <!-- Cratères réalistes -->
+          <circle cx="42" cy="36" r="10" fill="rgba(130,124,112,0.28)" />
+          <circle cx="44" cy="38" r="7" fill="rgba(255,252,240,0.16)" />
+          <circle cx="72" cy="48" r="13" fill="rgba(115,110,100,0.26)" />
+          <circle cx="50" cy="68" r="8" fill="rgba(115,110,100,0.32)" />
+          <circle cx="34" cy="58" r="5" fill="rgba(110,106,98,0.26)" />
+          <circle cx="79" cy="76" r="7" fill="rgba(105,100,92,0.3)" />
+          <circle cx="62" cy="24" r="5.5" fill="rgba(128,122,110,0.22)" />
+          <circle cx="58" cy="88" r="6" fill="rgba(112,108,100,0.26)" />
+          <circle cx="60" cy="60" r="56" fill="url(#moonShadow)" />
+        </svg>
+      </span>
+      <span class="moon-label">
+        <strong>🌙 Photos de Lune</strong>
+        <small>@art__stronomie ↗</small>
+      </span>
+    </a>
+
+    <!-- Canvas 2D fixe centré (720×720 max, halo fondu dans le ciel WebGL) -->
+    <div class="canvas-shell" id="canvasShell">
+      <canvas id="characterCanvas" width="720" height="720"></canvas>
+    </div>
+
+    <!-- Couche WebGL (ondes holographiques + 360 particules orbitales 3D) -->
+    <canvas id="webglCanvas" class="webgl-layer" aria-hidden="true"></canvas>
+
+    <!-- Couche 3D de tout le CV éparpillé autour du personnage -->
+    <div class="cv-space" id="cvSpace"></div>
+
+    <!-- Coordonnées holographiques éjectées de l'écran du téléphone -->
+    <div class="holo-contacts" id="holoContacts" aria-label="Coordonnées et réseaux sociaux"></div>
+
+    <!-- Carte signature de fin avec QR Code vCard scannable -->
+    <aside class="closing-card" id="closingCard">
+      <div class="closing-layout">
+        <div class="closing-qr-box">
+          <canvas id="closingQrCanvas" width="150" height="150"></canvas>
+          <small>Scanner · vCard</small>
+        </div>
+        <div class="closing-copy">
+          <span class="eyebrow">Merci de votre visite</span>
+          <h2>CHIKHI Ramzi</h2>
+          <p>Électromécanicien · Formateur Soroban, Robotique &amp; Astronomie — Tizi-Ouzou, Algérie</p>
+          <div class="closing-btns">
+            <button class="hud-btn" id="btnDownloadVcf">Contact (.vcf)</button>
+            <button class="hud-btn ghost" id="btnDownloadQr">QR (.png)</button>
+            <button class="hud-btn ghost" data-jump="0.56">Contacts</button>
+            <button class="hud-btn ghost" data-jump="0">360° ↑</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bas de page : indice + jauge de chapitres -->
+    <div class="hud-bottom">
+      <div class="scroll-hint" id="scrollHint">
+        <span class="scroll-mouse"></span>
+        <span>Scrollez pour explorer mon CV en 3D</span>
+      </div>
+      <div class="chapter-dots" aria-hidden="true">
+        <span class="c-dot" data-dot="0"></span>
+        <span class="c-dot" data-dot="1"></span>
+        <span class="c-dot" data-dot="2"></span>
+        <span class="c-dot" data-dot="3"></span>
+        <span class="c-dot" data-dot="4"></span>
+        <span class="c-dot" data-dot="5"></span>
+      </div>
+      <div class="scroll-meter" aria-hidden="true">
+        <div class="scroll-meter-fill" id="scrollMeterFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale de détail immersif quand on clique une carte du CV -->
+  <div class="detail-backdrop" id="detailBackdrop" role="dialog" aria-modal="true" aria-label="Détail du parcours">
+    <div class="detail-panel">
+      <button class="modal-close" id="btnCloseDetail" aria-label="Fermer">✕</button>
+      <span class="eyebrow" id="detailEyebrow"></span>
+      <h2 id="detailTitle"></h2>
+      <p class="detail-sub" id="detailSub"></p>
+      <p class="detail-desc" id="detailDesc"></p>
+      <ul class="detail-list" id="detailList"></ul>
+      <div class="detail-links" id="detailLinks"></div>
+    </div>
+  </div>
+
+  <!-- Modale d'édition rapide des coordonnées (localStorage) -->
+  <div class="detail-backdrop" id="editBackdrop" role="dialog" aria-modal="true" aria-label="Modifier mes coordonnées">
+    <div class="detail-panel edit-panel">
+      <button class="modal-close" id="btnCloseEdit" aria-label="Fermer">✕</button>
+      <span class="eyebrow">Sauvegarde locale</span>
+      <h2>Mes Coordonnées WebGL</h2>
+      <p class="detail-sub">Modifiez vos liens ou numéros : l’immersion téléphone se met à jour instantanément.</p>
+      <form id="contactsForm" class="edit-grid">
+        <label>Nom complet <input name="fullName" type="text" /></label>
+        <label>Email <input name="email" type="email" /></label>
+        <label>Numéro 1 (Appel / WhatsApp / Telegram) <input name="phone" type="text" /></label>
+        <label>Numéro 2 <input name="phone2" type="text" /></label>
+        <label>LinkedIn <input name="linkedin" type="text" /></label>
+        <label>Instagram <input name="instagram" type="text" /></label>
+        <label>Facebook <input name="facebook" type="text" /></label>
+        <label>Snapchat (Ramsey Rhm) <input name="snapchat" type="text" /></label>
+        <label>Presse 1 · El Moudjahid <input name="press1" type="text" /></label>
+        <label>Web · UMMTO <input name="press2" type="text" /></label>
+        <label class="span-2">Web · LWASTJ 15 <input name="press3" type="text" placeholder="https://..." /></label>
+        <div class="edit-actions span-2">
+          <button type="submit" class="hud-btn">Enregistrer</button>
+          <button type="button" class="hud-btn ghost" id="btnResetContacts">Réinitialiser</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Piste de scroll (900vh pour parcourir les 6 chapitres sans précipitation) -->
+  <main class="scroll-track" aria-hidden="true"></main>
+
+  <script src="vendor/qrcode.min.js"></script>
+  <script src="sky.js?v=16"></script>
+  <script src="webgl.js?v=16"></script>
+  <script src="app.js?v=16"></script>
+</body>
+</html>
