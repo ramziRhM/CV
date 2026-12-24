@@ -13,7 +13,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap"
     rel="stylesheet" />
   <link rel="icon" type="image/webp" href="assets/ramzi-logo.webp" />
-  <link rel="stylesheet" href="styles.css?v=40" />
+  <link rel="stylesheet" href="styles.css?v=42" />
 </head>
 
 <body>
@@ -56,33 +56,34 @@
     </div>
   </header>
 
-  <!-- 3 balises <video> HTML5 superposées plein écran — MP4 HD 720p en priorité, WebM 720p en repli -->
+  <!-- 3 balises <video> HTML5 superposées plein écran — All-Intra (-g 1, zéro B-frames) chargé selon PC / Mobile -->
   <video id="video-head" class="video-layer" muted playsinline preload="auto" aria-hidden="true">
     <source src="./assets/head-tracking.mp4" type="video/mp4" />
     <source src="./assets/head-tracking.webm" type="video/webm" />
   </video>
 
-  <video id="video-bureau" class="video-layer" muted playsinline preload="auto" aria-hidden="true">
-    <source src="./assets/gestes-bureau.mp4" type="video/mp4" />
-    <source src="./assets/gestes-bureau.webm" type="video/webm" />
-  </video>
+  <video id="video-bureau" class="video-layer" muted playsinline preload="auto" aria-hidden="true"></video>
 
-  <video id="video-portemanteau" class="video-layer" muted playsinline preload="auto" aria-hidden="true">
-    <source src="./assets/gestes-portemanteau.mp4" type="video/mp4" />
-    <source src="./assets/gestes-portemanteau.webm" type="video/webm" />
-  </video>
+  <video id="video-portemanteau" class="video-layer" muted playsinline preload="auto" aria-hidden="true"></video>
 
   <!-- Scène fixe -->
   <div class="stage-fixed" id="stageFixed">
     <div class="studio-vignette" aria-hidden="true"></div>
     <div class="shutter-flash" id="shutterFlash" aria-hidden="true"></div>
 
-    <!-- Icône 3D Apex 3D DZ en haut à gauche sur la page d'accueil -->
-    <a id="apex3dPortal" class="apex3d-portal" href="https://www.instagram.com/apex_3d.dz/" target="_blank"
-      rel="noopener noreferrer" aria-label="Commander des impressions 3D sur Instagram (@apex_3d.dz)">
-      <img src="assets/icons/apex-3d.webp" alt="Commandez des impressions 3D — Apex 3D DZ" draggable="false" />
-      <span class="apex3d-tip">Impressions 3D<small>@apex_3d.dz ↗</small></span>
-    </a>
+    <!-- Deux icônes 3D Apex 3D DZ sur la page d'accueil (Commandez → Shop · Voir nos produits → Instagram) -->
+    <div id="apex3dGroup" class="apex3d-group" aria-label="Apex 3D DZ — Impressions 3D">
+      <a id="apexOrderBtn" class="apex3d-item" href="https://www.apex3d.shop/" target="_blank"
+        rel="noopener noreferrer" aria-label="Commandez sur apex3d.shop">
+        <img src="assets/icons/apex-order.webp" alt="Commandez — Apex 3D Shop" draggable="false" />
+        <span class="apex3d-cap">Commandez 🛒<small>apex3d.shop</small></span>
+      </a>
+      <a id="apexProductsBtn" class="apex3d-item" href="https://www.instagram.com/apex_3d.dz/" target="_blank"
+        rel="noopener noreferrer" aria-label="Voir nos produits sur Instagram (@apex_3d.dz)">
+        <img src="assets/icons/apex-products.webp" alt="Voir nos produits — Apex 3D DZ" draggable="false" />
+        <span class="apex3d-cap">Voir nos produits<small>@apex_3d.dz ↗</small></span>
+      </a>
+    </div>
 
     <!-- HERO : Plaque en laiton & obsidienne avec boutons interactifs -->
     <section class="hero-overlay" id="heroOverlay" aria-label="CHIKHI Ramzi — Portfolio Studio">
@@ -194,7 +195,8 @@
         <label>Presse 1 · El Moudjahid <input name="press1" type="text" /></label>
         <label>Web · UMMTO <input name="press2" type="text" /></label>
         <label>Web · LWASTJ 15 <input name="press3" type="text" placeholder="https://..." /></label>
-        <label class="span-2">Instagram · Apex 3D DZ <input name="apex3d" type="text" placeholder="https://www.instagram.com/apex_3d.dz/" /></label>
+        <label>Boutique · Apex 3D Shop <input name="apexShop" type="text" placeholder="https://www.apex3d.shop/" /></label>
+        <label>Instagram · Apex 3D DZ <input name="apex3d" type="text" placeholder="https://www.instagram.com/apex_3d.dz/" /></label>
         <div class="edit-actions span-2">
           <button type="submit" class="hud-btn">Enregistrer (local)</button>
           <a href="admin.html" class="hud-btn ghost">Studio Admin complet ↗</a>
@@ -209,10 +211,10 @@
   <main class="scroll-track" id="scrollTrack" aria-hidden="true"></main>
 
   <script src="vendor/qrcode.min.js"></script>
-  <script src="site-data.js?v=41"></script>
+  <script src="site-data.js?v=42"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-  <script src="app.js?v=40" defer></script>
+  <script src="app.js?v=42" defer></script>
 </body>
 
 </html>

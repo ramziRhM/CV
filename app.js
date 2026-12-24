@@ -534,6 +534,17 @@
   setupVideo(videoBureau, () => { bureauReady = true; });
   setupVideo(videoPorte, () => { porteReady = true; });
 
+  // Charge la version All-Intra (-g 1, zéro B-frames) adaptée : 960×540 Baseline sur mobile (fluide & >2× Retina), 1280×720 High sur PC
+  const isInitialMobile = window.innerWidth <= 820;
+  function attachVideoSources(video, desktopMp4, mobileMp4, fallbackWebm) {
+    if (!video) return;
+    const primary = isInitialMobile ? mobileMp4 : desktopMp4;
+    video.innerHTML = `<source src="${primary}" type="video/mp4" /><source src="${fallbackWebm}" type="video/webm" />`;
+    try { video.load(); video.pause(); } catch (_) {}
+  }
+  attachVideoSources(videoBureau, './assets/gestes-bureau.mp4', './assets/gestes-bureau-mobile.mp4', './assets/gestes-bureau.webm');
+  attachVideoSources(videoPorte, './assets/gestes-portemanteau.mp4', './assets/gestes-portemanteau-mobile.mp4', './assets/gestes-portemanteau.webm');
+
   setTimeout(() => {
     [[videoBureau, './assets/gestes-bureau.webm'], [videoPorte, './assets/gestes-portemanteau.webm']].forEach(([v, webm]) => {
       if (v && v.videoWidth === 0 && !String(v.currentSrc || '').endsWith('.webm')) {
@@ -541,12 +552,13 @@
         try { v.load(); v.pause(); } catch (_) {}
       }
     });
-  }, 1400);
+  }, 2200);
 
   function setVideoTime(video, isReady, targetSec) {
     if (!video || !isReady || !Number.isFinite(video.duration) || video.duration <= 0) return;
     const clamped = Math.max(0, Math.min(video.duration - 0.01, targetSec));
-    if (Math.abs(video.currentTime - clamped) < 0.012) return;
+    const minStep = window.innerWidth <= 820 ? 0.032 : 0.012;
+    if (Math.abs(video.currentTime - clamped) < minStep) return;
     if (video.seeking) { pendingTime.set(video, clamped); return; }
     try { video.currentTime = clamped; } catch (_) {}
   }
@@ -598,11 +610,21 @@
     const vw = window.innerWidth, vh = window.innerHeight;
     const videoAspect = 16 / 9;
     const screenAspect = vw / Math.max(1, vh);
-    const objPosX = 0.54;
-    const objPosY = vw <= 820 ? 0.22 : 0.44;
-    let renderW, renderH;
-    if (screenAspect > videoAspect) { renderW = vw; renderH = vw / videoAspect; }
-    else { renderH = vh; renderW = vh * videoAspect; }
+    const isMobile = vw <= 820;
+    let renderW, renderH, objPosX, objPosY;
+    if (isMobile) {
+      // Sur téléphone : object-fit: contain (affiche 100% du cadre : Canon 600D + Ramzi + Portemanteau !)
+      objPosX = 0.50;
+      objPosY = 0.42;
+      if (screenAspect > videoAspect) { renderH = vh; renderW = vh * videoAspect; }
+      else { renderW = vw; renderH = vw / videoAspect; }
+    } else {
+      // Sur PC : object-fit: cover plein écran
+      objPosX = 0.54;
+      objPosY = 0.44;
+      if (screenAspect > videoAspect) { renderW = vw; renderH = vw / videoAspect; }
+      else { renderH = vh; renderW = vh * videoAspect; }
+    }
     const offsetX = (vw - renderW) * objPosX;
     const offsetY = (vh - renderH) * objPosY;
     return { px: offsetX + vx * renderW, py: offsetY + vy * renderH };
@@ -682,7 +704,7 @@
         tx = anchorPt.px + Math.cos(rad) * rx;
         ty = anchorPt.py + Math.sin(rad) * ry;
         if (isMobile) {
-          ty = Math.max(h * 0.54, Math.min(h - 94, ty));
+          ty = Math.max(h * 0.65, Math.min(h - 90, ty));
           el.style.setProperty('--sz', '66px');
         } else {
           el.style.setProperty('--sz', `${cfg.size || 100}px`);
@@ -767,8 +789,10 @@
     const titleEl = document.getElementById('closingTitle');
     if (nameEl) nameEl.textContent = contacts.fullName || 'CHIKHI Ramzi';
     if (titleEl && contacts.title) titleEl.textContent = contacts.title;
-    const apex3d = document.getElementById('apex3dPortal');
-    if (apex3d && contacts.apex3d) apex3d.href = SD.sanitizeUrl(contacts.apex3d);
+    const apexOrder = document.getElementById('apexOrderBtn');
+    const apexProducts = document.getElementById('apexProductsBtn');
+    if (apexOrder && contacts.apexShop) apexOrder.href = SD.sanitizeUrl(contacts.apexShop);
+    if (apexProducts && contacts.apex3d) apexProducts.href = SD.sanitizeUrl(contacts.apex3d);
   }
   function downloadVCard() {
     const blob = new Blob([buildVCard()], { type: 'text/vcard;charset=utf-8' });
@@ -1158,11 +1182,11 @@
       const pw = heroOverlay.querySelector('.hero-plaque-wrap');
       if (pw) pw.style.pointerEvents = atTop ? 'auto' : 'none';
     }
-    const apex3d = document.getElementById('apex3dPortal');
-    if (apex3d) {
-      apex3d.style.opacity = atTop ? '1' : '0';
-      apex3d.style.visibility = atTop ? 'visible' : 'hidden';
-      apex3d.style.pointerEvents = atTop ? 'auto' : 'none';
+    const apexGroup = document.getElementById('apex3dGroup');
+    if (apexGroup) {
+      apexGroup.style.opacity = atTop ? '1' : '0';
+      apexGroup.style.visibility = atTop ? 'visible' : 'hidden';
+      apexGroup.querySelectorAll('a').forEach((a) => { a.style.pointerEvents = atTop ? 'auto' : 'none'; });
     }
 
     const bt = bureauReady ? videoBureau.currentTime : 0;

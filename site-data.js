@@ -35,6 +35,7 @@
     press1: 'https://www.elmoudjahid.dz/fr/societe/1er-festival-de-l-astronomie-tizi-ouzou-voyage-intergalactique-pour-des-enfants-sahraouis-186562',
     press2: 'https://www.ummto.dz/',
     press3: 'https://lwastj15.vercel.app/',
+    apexShop: 'https://www.apex3d.shop/',
     apex3d: 'https://www.instagram.com/apex_3d.dz/'
   };
 
