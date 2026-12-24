@@ -8,7 +8,7 @@
 
   const STORAGE_KEY = 'chikhi_ramzi_cv_studio_v1';
   const LEGACY_STORAGE_KEY = 'chikhi_ramzi_cv3d_contacts_v3';
-  const ADMIN_PIN_HASH = '85d6385b945c0d602103db39b0b654b2af93b5127938e26a959c123f0789b948';
+  const ADMIN_PIN_HASH = 'f0d588a225e6e6ba0501a3f787230abf579f6db2dd55be0fa3450f8acd54e6f3';
 
   const GALLERY_CATEGORIES = {
     tv:        { label: 'Passages TV (600D)',   short: 'TV & Médias' },
