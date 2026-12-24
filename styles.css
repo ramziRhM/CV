@@ -180,6 +180,7 @@ body {
   height: 24px;
   border-radius: 6px;
   object-fit: cover;
+  display: block;
   border: 1px solid rgba(246, 207, 138, 0.45);
 }
 .hud-phase {
@@ -486,135 +487,83 @@ body {
 .shutter-flash.fire { animation: flashCam 0.42s ease-out forwards; }
 @keyframes flashCam { 0% { opacity: 0.75; } 100% { opacity: 0; } }
 
-/* ==================== CARTES COMPACTES (BORD GAUCHE — ANIMATION DÉGAGÉE) ==================== */
-.cv-space, .holo-contacts {
+/* ==================== ICÔNES 3D OR & OBSIDIENNE EN ORBITE AUTOUR DE CHAQUE OBJET ==================== */
+.orbit-space, .holo-contacts {
   position: fixed;
   inset: 0;
   z-index: 36;
   pointer-events: none;
 }
 
-.cv-group {
+.orbit-icon {
   position: fixed;
-  left: clamp(12px, 1.8vw, 26px);
-  top: 50%;
-  transform: translate3d(-20px, -50%, 0);
-  width: min(295px, 24vw);
-  max-height: calc(100vh - 130px);
-  overflow-y: auto;
+  left: 0;
+  top: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 2px;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  scrollbar-width: none;
-  will-change: opacity, transform;
+  will-change: transform, opacity;
+  transition: filter 0.25s ease;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.58));
 }
-.cv-group::-webkit-scrollbar { display: none; }
-.cv-group.interactive { visibility: visible; pointer-events: auto; }
-
-.cv-group-head {
-  padding: 9px 12px;
-  border-radius: 13px;
-  background: rgba(16, 11, 8, 0.76);
-  border: 1px solid rgba(246, 207, 138, 0.34);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: var(--glass-shadow);
+.orbit-icon.interactive {
+  visibility: visible;
+  pointer-events: auto;
 }
-.cv-group-head h2 {
-  margin: 1px 0 2px;
-  font-family: var(--font-serif);
-  font-size: 1.28rem;
-  font-weight: 700;
-  line-height: 1.05;
-  color: var(--ivory);
-}
-.cv-group-head p {
-  margin: 0;
-  font-size: 0.67rem;
-  line-height: 1.38;
-  color: var(--muted);
-}
-
-.cv-grid-2 { display: grid; grid-template-columns: 1fr; gap: 7px; }
-
-.cv-card {
-  padding: 9px 11px;
-  border-radius: 13px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: var(--glass-shadow);
-  color: var(--ivory);
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-.cv-card.clickable { cursor: pointer; }
-.cv-card.clickable:hover { transform: translateX(3px); border-color: var(--amber-bright); }
-
-.eyebrow {
+.orbit-icon img {
+  width: var(--sz, clamp(86px, 8.2vw, 122px));
+  height: var(--sz, clamp(86px, 8.2vw, 122px));
+  object-fit: contain;
   display: block;
-  margin-bottom: 2px;
-  font-size: 0.55rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--amber-bright);
+  pointer-events: none;
+  user-select: none;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), filter 0.26s ease;
 }
-.cv-card h3 {
-  margin: 0 0 2px;
-  font-family: var(--font-serif);
-  font-size: 1.02rem;
-  font-weight: 700;
-  line-height: 1.14;
+.orbit-icon:hover {
+  z-index: 70;
+}
+.orbit-icon:hover img {
+  transform: scale(1.18) translateY(-4px);
+  filter: drop-shadow(0 0 18px rgba(246, 207, 138, 0.72));
+}
+.orbit-tip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(14, 10, 7, 0.88);
+  border: 1px solid rgba(246, 207, 138, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--ivory);
-}
-.cv-meta { font-size: 0.62rem; font-weight: 600; color: #eab971; margin-bottom: 2px; }
-.cv-card p { margin: 0; font-size: 0.66rem; line-height: 1.38; color: var(--muted); }
-
-.cv-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
-.cv-tags span {
-  font-size: 0.56rem;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: rgba(246, 207, 138, 0.12);
-  color: var(--amber-bright);
-  border: 1px solid rgba(246, 207, 138, 0.22);
-}
-.cv-more { display: inline-block; margin-top: 4px; font-size: 0.6rem; font-weight: 700; color: var(--amber-bright); }
-.award-badge {
-  display: inline-flex;
-  margin-top: 5px;
-  padding: 3px 7px;
-  border-radius: 7px;
-  background: rgba(217, 145, 59, 0.22);
-  border: 1px solid rgba(246, 207, 138, 0.42);
-  color: var(--amber-bright);
-  font-size: 0.6rem;
-  font-weight: 700;
-}
-.card-link-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-.card-link-btn {
-  display: inline-flex;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(246, 207, 138, 0.18);
-  border: 1px solid rgba(246, 207, 138, 0.44);
-  color: var(--amber-bright);
+  font-family: var(--font);
   font-size: 0.62rem;
   font-weight: 700;
-  text-decoration: none;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+  opacity: 0.88;
+  transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
-.card-link-btn:hover { background: var(--amber-bright); color: #16100a; }
-
-.lang-row { margin-top: 5px; }
-.lang-top { display: flex; justify-content: space-between; font-size: 0.62rem; font-weight: 600; margin-bottom: 2px; }
-.lang-bar { height: 4px; border-radius: 999px; background: rgba(255, 240, 210, 0.14); overflow: hidden; }
-.lang-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--amber), var(--amber-bright)); }
+.orbit-tip small {
+  display: block;
+  font-size: 0.52rem;
+  font-weight: 500;
+  color: var(--amber-bright);
+  text-align: center;
+}
+.orbit-icon:hover .orbit-tip {
+  opacity: 1;
+  border-color: var(--amber-bright);
+  transform: translateY(-2px);
+}
 
 /* ==================== ICÔNES CONTACTS ÉPARPILLÉES AUTOUR DU TÉLÉPHONE ==================== */
 .holo-chip {
@@ -674,6 +623,16 @@ body {
   padding: 0;
 }
 .holo-copy:hover { background: var(--amber-bright); color: #16100a; }
+
+.eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber-bright);
+}
 
 /* ==================== CARTE SIGNATURE DE FIN ==================== */
 .closing-card {
@@ -865,8 +824,6 @@ body {
   .hero-inner { text-align: center; padding: 12px 14px; }
   .hero-title { justify-content: center; }
   .hero-cta-row { justify-content: center; }
-  .moon-portal { top: 56px; right: 10px; width: 48px; height: 48px; }
-  .moon-label { display: none; }
   .hud-phase { display: none; }
   .cv-group {
     left: 10px;
