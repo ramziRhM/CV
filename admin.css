@@ -315,7 +315,43 @@ html, body {
 .g-card-body small { font-size: 0.65rem; color: var(--muted); }
 .g-card-body .btn { margin-top: 6px; align-self: flex-start; }
 
-/* ==================== SYNC ==================== */
+/* ==================== SYNC & CLOUD ==================== */
+.cloud-badge { font-weight: 700; font-size: 0.72rem; }
+.cloud-badge.ok { color: #7ee787; }
+.cloud-badge.busy { color: var(--amber-bright); }
+.cloud-badge.off { color: #ffb3ac; }
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.76rem;
+  color: var(--ivory);
+  cursor: pointer;
+}
+.check-row input { width: 16px; height: 16px; accent-color: var(--amber); cursor: pointer; }
+.cloud-log {
+  margin: 4px 0 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(246, 207, 138, 0.08);
+  border: 1px solid rgba(246, 207, 138, 0.24);
+  color: var(--ivory);
+  font-size: 0.74rem;
+}
+.gh-guide {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 240, 210, 0.04);
+  border: 1px dashed rgba(246, 207, 138, 0.28);
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.gh-guide summary { cursor: pointer; font-weight: 700; color: var(--amber-bright); }
+.gh-guide ol { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 5px; line-height: 1.45; }
+.gh-guide a { color: var(--amber-bright); }
+.gh-guide code { color: #fff; background: rgba(255, 240, 210, 0.1); padding: 1px 5px; border-radius: 5px; }
 .sync-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .config-preview {
   max-height: 280px;

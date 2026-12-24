@@ -23,6 +23,44 @@
   const storageText = document.getElementById('storageText');
   const storageFill = document.getElementById('storageFill');
   const configPreview = document.getElementById('configPreview');
+  const cloudBadge = document.getElementById('cloudStatusBadge');
+  const cloudHint = document.getElementById('cloudHintText');
+  const cloudLog = document.getElementById('cloudLog');
+  const ghTokenInput = document.getElementById('ghTokenInput');
+  const chkAutoPublish = document.getElementById('chkAutoPublish');
+  let isSyncing = false;
+  let hasUnpublishedChanges = false;
+
+  function setCloudStatus(mode, text, detail) {
+    if (cloudBadge) {
+      cloudBadge.className = `cloud-badge ${mode}`;
+      cloudBadge.textContent = text;
+    }
+    if (detail && cloudHint) cloudHint.textContent = detail;
+    if (detail && cloudLog) cloudLog.textContent = detail;
+  }
+
+  function refreshCloudUI() {
+    const hasTok = Boolean(SD.getGitHubToken());
+    if (ghTokenInput) ghTokenInput.value = SD.getGitHubToken();
+    if (chkAutoPublish) chkAutoPublish.checked = SD.isAutoPublishEnabled();
+    if (isSyncing) return;
+    if (hasTok) {
+      setCloudStatus(
+        hasUnpublishedChanges ? 'busy' : 'ok',
+        hasUnpublishedChanges ? '● Modifications à publier' : '● Synchro cloud active (GitHub)',
+        hasUnpublishedChanges
+          ? 'Cliquez sur « ☁ Publier en ligne » pour envoyer vos changements sur PC, téléphone et visiteurs.'
+          : 'Connecté à ramziRhM/CV — PC, téléphone et visiteurs restent synchronisés automatiquement.'
+      );
+    } else {
+      setCloudStatus(
+        'off',
+        '● Mode local (non synchronisé)',
+        'Ajoutez votre token GitHub dans « GitHub / Sauvegarde » pour synchroniser automatiquement PC, téléphone et visiteurs.'
+      );
+    }
+  }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -54,17 +92,75 @@
     showToast(okMsg);
   }
 
-  function persist(msg) {
+  function persist(msg, skipAutoPublish) {
     const res = SD.saveSiteData(data);
     if (!res.ok) {
       showToast(`⚠ Sauvegarde échouée : ${res.error}`);
       return false;
     }
     data = res.data;
+    hasUnpublishedChanges = true;
     updateStorageUI();
     updateConfigPreview();
+    refreshCloudUI();
     if (msg) showToast(msg);
+    if (!skipAutoPublish && SD.getGitHubToken() && SD.isAutoPublishEnabled()) {
+      publishCloud(true);
+    }
     return true;
+  }
+
+  async function pullCloud(silent) {
+    if (isSyncing) return;
+    isSyncing = true;
+    setCloudStatus('busy', '● Chargement depuis GitHub…', 'Récupération de la dernière version en ligne…');
+    try {
+      const res = await SD.pullFromGitHub();
+      if (res && res.ok) {
+        data = res.data;
+        hasUnpublishedChanges = false;
+        renderAll();
+        if (!silent) showToast('✓ Version en ligne chargée !');
+        setCloudStatus('ok', '● Synchronisé avec GitHub', `Dernière version en ligne chargée (${res.source}).`);
+      } else {
+        setCloudStatus('off', '● Hors ligne (cache local)', 'Impossible de joindre GitHub — données locales affichées.');
+      }
+    } catch (err) {
+      setCloudStatus('off', '● Erreur de lecture GitHub', `Erreur : ${err.message}`);
+      if (!silent) showToast(`⚠ ${err.message}`);
+    } finally {
+      isSyncing = false;
+      refreshCloudUI();
+    }
+  }
+
+  async function publishCloud(silent) {
+    if (isSyncing) return;
+    if (!SD.getGitHubToken()) {
+      switchTab('sync');
+      showToast('⚠ Collez d’abord votre token GitHub.');
+      return;
+    }
+    isSyncing = true;
+    setCloudStatus('busy', '● Publication en cours…', 'Envoi vers GitHub (ramziRhM/CV)…');
+    try {
+      const res = await SD.publishToGitHub(data, (stepMsg) => {
+        setCloudStatus('busy', '● Publication…', stepMsg);
+      });
+      data = res.data;
+      hasUnpublishedChanges = false;
+      renderAll();
+      const shortSha = res.commitSha ? res.commitSha.slice(0, 7) : '';
+      const info = `✓ Publié sur GitHub${shortSha ? ` (${shortSha})` : ''} — ${res.uploadedPhotos} nouvelle(s) photo(s). Visible partout sous ~15 s !`;
+      setCloudStatus('ok', '● Publié en ligne !', info);
+      showToast(res.uploadedPhotos ? `✓ ${res.uploadedPhotos} photo(s) + données publiées !` : '✓ Publié en ligne sur GitHub !');
+    } catch (err) {
+      setCloudStatus('off', '● Échec de publication', `Erreur : ${err.message}`);
+      if (!silent) showToast(`⚠ ${err.message}`);
+      else showToast('⚠ Publication auto échouée — vérifiez l’onglet GitHub.');
+    } finally {
+      isSyncing = false;
+    }
   }
 
   function updateStorageUI() {
@@ -89,6 +185,7 @@
     lockScreen.classList.add('hidden');
     adminShell.classList.remove('hidden');
     sessionStorage.setItem('cv_admin_unlocked', '1');
+    refreshCloudUI();
     renderAll();
     const params = new URLSearchParams(window.location.search);
     const tab = params.get('tab');
@@ -100,6 +197,8 @@
       renderGalleryList();
     }
     if (tab) switchTab(tab);
+    // Charge automatiquement la dernière version en ligne à l'ouverture
+    pullCloud(true);
   }
 
   lockForm.addEventListener('submit', async (e) => {
@@ -144,7 +243,37 @@
   }
   document.getElementById('btnSaveAll').addEventListener('click', () => {
     readContactsForm();
-    persist('✓ Toutes vos modifications sont enregistrées !');
+    persist('✓ Coordonnées enregistrées !');
+  });
+  document.getElementById('btnPublishCloud').addEventListener('click', () => {
+    readContactsForm();
+    SD.saveSiteData(data);
+    publishCloud(false);
+  });
+  document.getElementById('btnPullCloud').addEventListener('click', () => pullCloud(false));
+  document.getElementById('btnPublishNow').addEventListener('click', () => {
+    readContactsForm();
+    SD.saveSiteData(data);
+    publishCloud(false);
+  });
+  document.getElementById('btnPullNow').addEventListener('click', () => pullCloud(false));
+  document.getElementById('btnSaveGhToken').addEventListener('click', async () => {
+    const val = (ghTokenInput.value || '').trim();
+    if (!val) { showToast('⚠ Collez votre token GitHub.'); return; }
+    SD.setGitHubToken(val);
+    SD.setAutoPublishEnabled(Boolean(chkAutoPublish.checked));
+    refreshCloudUI();
+    await pullCloud(false);
+  });
+  chkAutoPublish.addEventListener('change', () => {
+    SD.setAutoPublishEnabled(Boolean(chkAutoPublish.checked));
+    showToast(chkAutoPublish.checked ? 'Publication auto activée' : 'Publication manuelle activée');
+  });
+  document.getElementById('btnClearGhToken').addEventListener('click', () => {
+    SD.clearGitHubToken();
+    ghTokenInput.value = '';
+    refreshCloudUI();
+    showToast('Token effacé de cet appareil');
   });
 
   /* ==================== PASSAGES TV ==================== */
@@ -256,9 +385,13 @@
     const moveOpts = Object.entries(SD.GALLERY_CATEGORIES)
       .map(([k, v]) => `<option value="${k}"${k === activeGalleryFilter ? ' selected' : ''}>${esc(v.short)}</option>`)
       .join('');
-    grid.innerHTML = list.map((p) => `
+    grid.innerHTML = list.map((p) => {
+      const rawFallback = String(p.src || '').startsWith('./assets/photos/')
+        ? `https://raw.githubusercontent.com/${SD.GH_REPO}/${SD.GH_BRANCH}/${p.src.slice(2)}`
+        : '';
+      return `
       <div class="g-card">
-        <img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy" />
+        <img src="${esc(p.src)}"${rawFallback ? ` onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(rawFallback)}';}"` : ''} alt="${esc(p.title)}" loading="lazy" />
         <div class="g-card-body">
           <strong>${esc(p.title)}</strong>
           ${p.date ? `<small>${esc(p.date)}</small>` : ''}
@@ -266,8 +399,8 @@
           <select class="compact-select" style="margin-top:6px;min-width:0;width:100%;padding:5px 8px;font-size:0.66rem" data-move-photo="${esc(p.id)}" aria-label="Déplacer vers une autre catégorie">${moveOpts}</select>
           <button type="button" class="btn danger sm" data-del-photo="${esc(p.id)}">Supprimer</button>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
     grid.querySelectorAll('[data-move-photo]').forEach((sel) => {
       sel.addEventListener('change', () => {
         const dest = sel.value;

@@ -1013,12 +1013,16 @@
       const adminUrl = `admin.html?tab=galleries&cat=${encodeURIComponent(d.galleryCat)}`;
       const headHtml = `<div class="detail-gallery-head"><span>${esc(d.galleryLabel || 'Petite galerie')}</span><a href="${adminUrl}">+ Ajouter photos ↗</a></div>`;
       if (photos.length) {
-        galWrap.innerHTML = `${headHtml}<div class="detail-gallery">${photos.map((p, i) => `
+        galWrap.innerHTML = `${headHtml}<div class="detail-gallery">${photos.map((p, i) => {
+          const rawFallback = String(p.src || '').startsWith('./assets/photos/')
+            ? `https://raw.githubusercontent.com/${SD.GH_REPO}/${SD.GH_BRANCH}/${p.src.slice(2)}`
+            : '';
+          return `
           <button type="button" class="dg-tile" data-lb-idx="${i}" aria-label="${esc(p.title)}">
-            <img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy" />
+            <img src="${esc(p.src)}"${rawFallback ? ` onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(rawFallback)}';}"` : ''} alt="${esc(p.title)}" loading="lazy" />
             <span>${esc(p.title)}</span>
-          </button>
-        `).join('')}</div>`;
+          </button>`;
+        }).join('')}</div>`;
         galWrap.querySelectorAll('[data-lb-idx]').forEach((btn) => {
           btn.addEventListener('click', () => openLightbox(photos, Number(btn.dataset.lbIdx)));
         });
@@ -1104,7 +1108,18 @@
     showToast('Coordonnées réinitialisées');
   });
 
-  // Rafraîchit automatiquement si modifié dans un autre onglet (admin.html) ou retour arrière mobile (bfcache)
+  // Rafraîchit automatiquement depuis GitHub/Vercel (data/site-data.json) pour que PC, téléphone et visiteurs voient les mêmes photos/skills !
+  async function syncRemoteData() {
+    if (!SD || typeof SD.fetchRemoteSiteData !== 'function') return;
+    const res = await SD.fetchRemoteSiteData();
+    if (res && res.ok && res.data) {
+      siteData = res.data;
+      contacts = siteData.contacts;
+      renderHoloContacts();
+    }
+  }
+  syncRemoteData();
+
   window.addEventListener('storage', (e) => {
     if (e.key === SD.STORAGE_KEY) {
       siteData = SD.loadSiteData();
@@ -1116,6 +1131,7 @@
     siteData = SD.loadSiteData();
     contacts = siteData.contacts;
     renderHoloContacts();
+    syncRemoteData();
   });
 
   document.addEventListener('click', (e) => {

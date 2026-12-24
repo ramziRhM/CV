@@ -1,0 +1,58 @@
+{
+  "contacts": {
+    "fullName": "CHIKHI Ramzi",
+    "title": "Électromécanicien · Formateur Soroban, Robotique & Astronomie — Tizi-Ouzou, Algérie",
+    "phone": "+213 797 73 60 54",
+    "phone2": "+213 669 95 52 42",
+    "email": "chikhiramzi1@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/ramzi-chikhi-6a1316318",
+    "instagram": "https://www.instagram.com/art__stronomie/",
+    "gallery": "https://www.instagram.com/art__stronomie/",
+    "facebook": "https://www.facebook.com/profile.php?id=100033254078865&sk=about",
+    "snapchat": "https://www.snapchat.com/add/ramseyrhm?share_id=n0-gm0tEVW0&locale=fr-DZ",
+    "press1": "https://www.elmoudjahid.dz/fr/societe/1er-festival-de-l-astronomie-tizi-ouzou-voyage-intergalactique-pour-des-enfants-sahraouis-186562",
+    "press2": "https://www.ummto.dz/",
+    "press3": "https://lwastj15.vercel.app/",
+    "apexShop": "https://www.apex3d.shop/",
+    "apex3d": "https://www.instagram.com/apex_3d.dz/"
+  },
+  "tvPassages": [
+    {
+      "id": "tv-elmoudjahid-2022",
+      "title": "1er Festival Africain d’Astronomie — Tizi-Ouzou",
+      "media": "El Moudjahid (Presse)",
+      "date": "Août 2022",
+      "url": "https://www.elmoudjahid.dz/fr/societe/1er-festival-de-l-astronomie-tizi-ouzou-voyage-intergalactique-pour-des-enfants-sahraouis-186562",
+      "desc": "Couverture médiatique du voyage intergalactique organisé pour des enfants sahraouis lors du 1er Festival d’Astronomie à Tizi-Ouzou."
+    }
+  ],
+  "galleries": {
+    "tv": [],
+    "moon": [],
+    "landscape": [],
+    "studio": [],
+    "military": [],
+    "electro": [],
+    "trainer": [],
+    "award": []
+  },
+  "skills": [
+    { "id": "sk-1", "name": "SolidWorks 3D & CAO", "category": "Technique", "level": 88 },
+    { "id": "sk-2", "name": "Arduino & Électronique", "category": "Technique", "level": 85 },
+    { "id": "sk-3", "name": "Simulation électrique", "category": "Technique", "level": 82 },
+    { "id": "sk-4", "name": "Outillage électrique & Maintenance", "category": "Technique", "level": 90 },
+    { "id": "sk-5", "name": "Prototypage rapide & Impression 3D", "category": "Technique", "level": 86 },
+    { "id": "sk-6", "name": "Éco-conception & Optimisation coûts", "category": "Technique", "level": 78 },
+    { "id": "sk-7", "name": "Bureautique", "category": "Outils", "level": 84 },
+    { "id": "sk-8", "name": "Formateur Soroban & Rubik’s", "category": "Formation", "level": 95 },
+    { "id": "sk-9", "name": "Robotique & Scratch (ODEJ)", "category": "Formation", "level": 90 },
+    { "id": "sk-10", "name": "Astrophotographie (Canon 600D)", "category": "Photo / Astro", "level": 85 }
+  ],
+  "languages": [
+    { "id": "lg-1", "name": "Kabyle", "level": "Maternelle" },
+    { "id": "lg-2", "name": "Français", "level": "Avancé" },
+    { "id": "lg-3", "name": "Arabe", "level": "Avancée" },
+    { "id": "lg-4", "name": "Anglais", "level": "Intermédiaire" }
+  ],
+  "extras": []
+}

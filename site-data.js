@@ -8,6 +8,11 @@
 
   const STORAGE_KEY = 'chikhi_ramzi_cv_studio_v1';
   const LEGACY_STORAGE_KEY = 'chikhi_ramzi_cv3d_contacts_v3';
+  const GH_TOKEN_KEY = 'chikhi_ramzi_gh_token_v1';
+  const GH_AUTO_KEY = 'chikhi_ramzi_gh_auto_v1';
+  const GH_REPO = 'ramziRhM/CV';
+  const GH_BRANCH = 'main';
+  const GH_DATA_PATH = 'data/site-data.json';
   const ADMIN_PIN_HASH = 'f0d588a225e6e6ba0501a3f787230abf579f6db2dd55be0fa3450f8acd54e6f3';
 
   const GALLERY_CATEGORIES = {
@@ -306,9 +311,167 @@
     return `https://${s}`;
   }
 
+  /* ==================== SYNCHRO CLOUD GITHUB (PC ⇄ Téléphone ⇄ Visiteurs) ==================== */
+  function getGitHubToken() {
+    try { return String(localStorage.getItem(GH_TOKEN_KEY) || '').trim(); } catch (_) { return ''; }
+  }
+  function setGitHubToken(token) {
+    try {
+      const clean = String(token || '').trim();
+      if (clean) localStorage.setItem(GH_TOKEN_KEY, clean);
+      else localStorage.removeItem(GH_TOKEN_KEY);
+    } catch (_) {}
+  }
+  function clearGitHubToken() {
+    try { localStorage.removeItem(GH_TOKEN_KEY); } catch (_) {}
+  }
+  function isAutoPublishEnabled() {
+    try { return localStorage.getItem(GH_AUTO_KEY) !== '0'; } catch (_) { return true; }
+  }
+  function setAutoPublishEnabled(flag) {
+    try { localStorage.setItem(GH_AUTO_KEY, flag ? '1' : '0'); } catch (_) {}
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function base64ToUtf8(b64) {
+    const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function fetchRemoteSiteData() {
+    // 1. Charge la source officielle publiée sur GitHub/Vercel (avec cache-buster)
+    const urls = [
+      `./${GH_DATA_PATH}?t=${Date.now()}`,
+      `https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/${GH_DATA_PATH}?t=${Date.now()}`
+    ];
+    for (const u of urls) {
+      try {
+        const res = await fetch(u, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const json = await res.json();
+        const normalized = normalizeSiteData(json);
+        saveSiteData(normalized);
+        return { ok: true, data: normalized, source: u };
+      } catch (_) {}
+    }
+    return { ok: false, data: loadSiteData(), source: 'local' };
+  }
+
+  async function ghApiFetch(path, options, token) {
+    const headers = Object.assign(
+      { Accept: 'application/vnd.github+json' },
+      options && options.headers ? options.headers : {}
+    );
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (options && options.body && !headers['Content-Type']) {
+      headers['Content-Type'] = 'application/json';
+    }
+    const res = await fetch(`https://api.github.com${path}`, Object.assign({}, options, { headers, cache: 'no-store' }));
+    if (!res.ok) {
+      let msg = `GitHub HTTP ${res.status}`;
+      try {
+        const err = await res.json();
+        if (err && err.message) msg = err.message;
+      } catch (_) {}
+      throw new Error(msg);
+    }
+    return res.json();
+  }
+
+  async function pullFromGitHub(token) {
+    const tok = token || getGitHubToken();
+    if (tok) {
+      const file = await ghApiFetch(`/repos/${GH_REPO}/contents/${GH_DATA_PATH}?ref=${GH_BRANCH}`, { method: 'GET' }, tok);
+      const parsed = JSON.parse(base64ToUtf8(file.content));
+      const normalized = normalizeSiteData(parsed);
+      saveSiteData(normalized);
+      return { ok: true, data: normalized, sha: file.sha, source: 'github-api' };
+    }
+    return fetchRemoteSiteData();
+  }
+
+  async function publishToGitHub(siteData, onProgress) {
+    const token = getGitHubToken();
+    if (!token) throw new Error('Aucun token GitHub configuré (onglet « GitHub / Sauvegarde »).');
+
+    const progress = (m) => { if (typeof onProgress === 'function') onProgress(m); };
+    const working = normalizeSiteData(siteData);
+
+    // 1. Upload chaque nouvelle photo base64 (data:image/...) vers assets/photos/<id>.<ext>
+    let uploadedPhotos = 0;
+    const cats = Object.keys(GALLERY_CATEGORIES);
+    for (const cat of cats) {
+      const list = working.galleries[cat] || [];
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        if (!item || typeof item.src !== 'string' || !item.src.startsWith('data:image/')) continue;
+        const m = item.src.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
+        if (!m) continue;
+        const rawExt = m[1].toLowerCase().replace('jpeg', 'jpg');
+        const ext = rawExt === 'webp' || rawExt === 'png' || rawExt === 'jpg' ? rawExt : 'jpg';
+        const safeId = String(item.id || uid('ph')).replace(/[^a-zA-Z0-9_-]/g, '');
+        const relPath = `assets/photos/${cat}-${safeId}.${ext}`;
+        progress(`Envoi photo ${cat} (${safeId})…`);
+
+        let existingSha;
+        try {
+          const ex = await ghApiFetch(`/repos/${GH_REPO}/contents/${relPath}?ref=${GH_BRANCH}`, { method: 'GET' }, token);
+          existingSha = ex && ex.sha;
+        } catch (_) {}
+
+        const body = {
+          message: `Add gallery photo ${relPath}`,
+          content: m[2],
+          branch: GH_BRANCH
+        };
+        if (existingSha) body.sha = existingSha;
+
+        await ghApiFetch(`/repos/${GH_REPO}/contents/${relPath}`, { method: 'PUT', body: JSON.stringify(body) }, token);
+        // Utilise l'URL relative propre (et garde un aperçu immédiat via raw GitHub en fallback côté admin)
+        item.src = `./${relPath}`;
+        uploadedPhotos++;
+      }
+    }
+
+    // 2. Récupère le SHA actuel de data/site-data.json puis publie la version fusionnée
+    progress('Mise à jour de data/site-data.json…');
+    let jsonSha;
+    try {
+      const cur = await ghApiFetch(`/repos/${GH_REPO}/contents/${GH_DATA_PATH}?ref=${GH_BRANCH}`, { method: 'GET' }, token);
+      jsonSha = cur && cur.sha;
+    } catch (_) {}
+
+    const jsonText = JSON.stringify(working, null, 2);
+    const putBody = {
+      message: `Studio Admin sync: ${uploadedPhotos ? uploadedPhotos + ' photo(s) + ' : ''}data/site-data.json`,
+      content: utf8ToBase64(jsonText),
+      branch: GH_BRANCH
+    };
+    if (jsonSha) putBody.sha = jsonSha;
+
+    const committed = await ghApiFetch(`/repos/${GH_REPO}/contents/${GH_DATA_PATH}`, { method: 'PUT', body: JSON.stringify(putBody) }, token);
+    saveSiteData(working);
+    return {
+      ok: true,
+      data: working,
+      uploadedPhotos,
+      commitSha: committed && committed.commit ? committed.commit.sha : ''
+    };
+  }
+
   window.CV_SITE_DATA = {
     STORAGE_KEY,
     LEGACY_STORAGE_KEY,
+    GH_REPO,
+    GH_BRANCH,
+    GH_DATA_PATH,
     ADMIN_PIN_HASH,
     GALLERY_CATEGORIES,
     DEFAULT_CONTACTS,
@@ -322,6 +485,14 @@
     sha256Hex,
     compressImageFile,
     sanitizeUrl,
+    getGitHubToken,
+    setGitHubToken,
+    clearGitHubToken,
+    isAutoPublishEnabled,
+    setAutoPublishEnabled,
+    fetchRemoteSiteData,
+    pullFromGitHub,
+    publishToGitHub,
     clone
   };
 })();

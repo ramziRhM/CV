@@ -45,15 +45,17 @@
       </div>
       <div class="header-actions">
         <a href="./" class="btn ghost">← Voir le site</a>
-        <button type="button" class="btn primary" id="btnSaveAll">Enregistrer</button>
+        <button type="button" class="btn ghost" id="btnPullCloud" title="Charger la dernière version publiée">↓ Actualiser</button>
+        <button type="button" class="btn primary" id="btnPublishCloud">☁ Publier en ligne</button>
       </div>
     </header>
 
     <div class="storage-bar">
       <div class="storage-info">
+        <span id="cloudStatusBadge" class="cloud-badge off">● Synchro cloud non configurée</span>
         <span id="storageText">Stockage local : 0 Ko / 4,5 Mo</span>
-        <span class="storage-hint">Pour rendre vos ajouts visibles par tous, utilisez « Copier config GitHub » ou « Exporter JSON ».</span>
       </div>
+      <div class="storage-hint" id="cloudHintText">Activez la synchro GitHub dans l’onglet « GitHub / Sauvegarde » pour synchroniser automatiquement PC, téléphone et visiteurs.</div>
       <div class="storage-track">
         <div class="storage-fill" id="storageFill"></div>
       </div>
@@ -91,6 +93,9 @@
             <label>Web · LWASTJ 15 <input name="press3" type="text" /></label>
             <label>Boutique · Apex 3D Shop (Commandez) <input name="apexShop" type="text" /></label>
             <label>Instagram · Apex 3D DZ (Produits) <input name="apex3d" type="text" /></label>
+          </div>
+          <div style="margin-top:14px">
+            <button type="button" class="btn primary" id="btnSaveAll">Enregistrer les coordonnées</button>
           </div>
         </div>
       </section>
@@ -224,14 +229,47 @@
       <!-- TAB 7 : SYNC & SAUVEGARDE -->
       <section class="tab-panel" id="tab-sync">
         <div class="panel-card">
-          <h2>Sauvegarde &amp; Synchronisation GitHub</h2>
+          <h2>☁ Synchro Cloud Automatique (PC ⇄ Téléphone ⇄ Visiteurs)</h2>
           <p class="panel-sub">
-            Vos modifications sont sauvegardées instantanément dans ce navigateur. Pour les partager avec tous les visiteurs sur
-            <strong>chikhiramzi.vercel.app</strong>, exportez le JSON ou copiez la configuration pour la coller dans
-            <code>site-data.js</code> sur GitHub.
+            Connectez votre dépôt <strong>ramziRhM/CV</strong> une seule fois sur votre téléphone et sur votre PC :
+            toutes vos photos (enregistrées dans <code>assets/photos/</code>), passages TV, compétences et coordonnées
+            sont publiés automatiquement en ligne pour <strong>tout le monde</strong> (sans serveur payant).
+          </p>
+          <div class="form-grid">
+            <label class="span-2">Token GitHub (fine-grained, stocké uniquement sur cet appareil)
+              <input type="password" id="ghTokenInput" placeholder="github_pat_..." autocomplete="off" />
+            </label>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="chkAutoPublish" />
+            <span>Publier automatiquement sur GitHub dès que j’ajoute ou modifie un élément</span>
+          </label>
+          <div class="sync-actions" style="margin-top:12px">
+            <button type="button" class="btn primary" id="btnSaveGhToken">Enregistrer &amp; connecter</button>
+            <button type="button" class="btn ghost" id="btnPullNow">↓ Charger depuis GitHub</button>
+            <button type="button" class="btn ghost" id="btnPublishNow">☁ Publier maintenant</button>
+            <button type="button" class="btn danger" id="btnClearGhToken">Déconnecter</button>
+          </div>
+          <p class="cloud-log" id="cloudLog">Statut : en attente de configuration.</p>
+          <details class="gh-guide">
+            <summary>Comment créer mon token GitHub gratuit (30 secondes) ?</summary>
+            <ol>
+              <li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+              <li>Nom : <code>CVsite-Admin</code> · Expiration : <em>1 year</em> (ou <em>No expiration</em> si disponible)</li>
+              <li>Repository access → <strong>Only select repositories</strong> → choisissez <strong><code>ramziRhM/CV</code></strong></li>
+              <li>Permissions → <strong>Repository permissions → Contents → Read and write</strong></li>
+              <li>Cliquez <strong>Generate token</strong>, copiez le code <code>github_pat_...</code> et collez-le ci-dessus (1 fois sur téléphone + 1 fois sur PC).</li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="panel-card">
+          <h2>Sauvegarde locale / Export JSON</h2>
+          <p class="panel-sub">
+            Exportez ou importez une sauvegarde complète au format JSON, ou copiez la configuration brute.
           </p>
           <div class="sync-actions">
-            <button type="button" class="btn primary" id="btnCopyFullConfig">Copier config GitHub (site-data.js)</button>
+            <button type="button" class="btn ghost" id="btnCopyFullConfig">Copier config JSON</button>
             <button type="button" class="btn ghost" id="btnExportJson">Exporter sauvegarde (.json)</button>
             <label class="btn ghost file-btn">
               Importer sauvegarde (.json)
@@ -245,8 +283,8 @@
     </main>
   </div>
 
-  <script src="site-data.js?v=46"></script>
-  <script src="admin.js?v=46"></script>
+  <script src="site-data.js?v=47"></script>
+  <script src="admin.js?v=47"></script>
 </body>
 
 </html>
