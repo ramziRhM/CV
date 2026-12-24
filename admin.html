@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Studio Admin — CHIKHI Ramzi</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="icon" type="image/webp" href="assets/ramzi-logo.webp" />
+  <link rel="stylesheet" href="admin.css?v=40" />
+</head>
+
+<body>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Écran de verrouillage PIN (même ADMIN_PIN_HASH que le portfolio) -->
+  <section class="lock-screen" id="lockScreen">
+    <form class="lock-card" id="lockForm">
+      <img src="assets/ramzi-logo.webp" alt="CHIKHI Ramzi" class="lock-logo" />
+      <span class="eyebrow">Espace Propriétaire</span>
+      <h1>Studio <em>Admin</em></h1>
+      <p>Modifiez vos coordonnées, passages TV, galeries photos, compétences, langues et autres sections.</p>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="Code PIN" autocomplete="current-password"
+        required />
+      <button type="submit" class="btn primary full">Déverrouiller</button>
+      <a href="./" class="btn ghost full">← Retour au portfolio</a>
+      <p class="lock-err" id="lockErr" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- Interface principale d'édition -->
+  <div class="admin-shell hidden" id="adminShell">
+    <header class="admin-header">
+      <div class="header-left">
+        <img src="assets/ramzi-logo.webp" alt="" class="hdr-logo" />
+        <div>
+          <span class="eyebrow">Éditeur complet</span>
+          <h1>CHIKHI <em>Ramzi</em></h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="./" class="btn ghost">← Voir le site</a>
+        <button type="button" class="btn primary" id="btnSaveAll">Enregistrer</button>
+      </div>
+    </header>
+
+    <div class="storage-bar">
+      <div class="storage-info">
+        <span id="storageText">Stockage local : 0 Ko / 4,5 Mo</span>
+        <span class="storage-hint">Pour rendre vos ajouts visibles par tous, utilisez « Copier config GitHub » ou « Exporter JSON ».</span>
+      </div>
+      <div class="storage-track">
+        <div class="storage-fill" id="storageFill"></div>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist" aria-label="Sections éditables">
+      <button type="button" class="tab-btn active" data-tab="contacts" role="tab">Coordonnées</button>
+      <button type="button" class="tab-btn" data-tab="tv" role="tab">Passages TV (600D)</button>
+      <button type="button" class="tab-btn" data-tab="galleries" role="tab">Galeries Photos</button>
+      <button type="button" class="tab-btn" data-tab="skills" role="tab">Compétences</button>
+      <button type="button" class="tab-btn" data-tab="languages" role="tab">Langues</button>
+      <button type="button" class="tab-btn" data-tab="extras" role="tab">Autres</button>
+      <button type="button" class="tab-btn" data-tab="sync" role="tab">GitHub / Sauvegarde</button>
+    </nav>
+
+    <main class="admin-main">
+      <!-- TAB 1 : COORDONNÉES -->
+      <section class="tab-panel active" id="tab-contacts">
+        <div class="panel-card">
+          <h2>Profil &amp; Coordonnées</h2>
+          <p class="panel-sub">Ces infos mettent à jour la vCard, le QR Code et les 12 pastilles Contacts.</p>
+          <div class="form-grid" id="contactsFields">
+            <label>Nom complet <input name="fullName" type="text" /></label>
+            <label>Titre affiché <input name="title" type="text" /></label>
+            <label>Email <input name="email" type="email" /></label>
+            <label>Numéro 1 (Appel / WhatsApp / Telegram) <input name="phone" type="text" /></label>
+            <label>Numéro 2 <input name="phone2" type="text" /></label>
+            <label>LinkedIn <input name="linkedin" type="text" /></label>
+            <label>Instagram (@art__stronomie) <input name="instagram" type="text" /></label>
+            <label>Lien galerie photo <input name="gallery" type="text" /></label>
+            <label>Facebook <input name="facebook" type="text" /></label>
+            <label>Snapchat (Ramsey Rhm) <input name="snapchat" type="text" /></label>
+            <label>Presse · El Moudjahid <input name="press1" type="text" /></label>
+            <label>Web · UMMTO <input name="press2" type="text" /></label>
+            <label>Web · LWASTJ 15 <input name="press3" type="text" /></label>
+            <label>Instagram · Apex 3D DZ <input name="apex3d" type="text" /></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2 : PASSAGES TV -->
+      <section class="tab-panel" id="tab-tv">
+        <div class="panel-card">
+          <h2>Ajouter un passage TV / Média (bouton Canon 600D)</h2>
+          <p class="panel-sub">Chaque élément s’affiche quand on clique sur le bouton Canon 600D (« Passages TV »).</p>
+          <form id="tvForm" class="form-grid">
+            <label>Titre de l’émission / article <input name="title" type="text" placeholder="Ex : Journal télévisé — Club d’astronomie" required /></label>
+            <label>Chaîne / Média <input name="media" type="text" placeholder="Ex : Canal Algérie, ENTV, Echorouk TV…" required /></label>
+            <label>Date / Année <input name="date" type="text" placeholder="Ex : Octobre 2024" /></label>
+            <label>Lien vidéo / article (optionnel) <input name="url" type="text" placeholder="https://youtu.be/… ou Instagram" /></label>
+            <label class="span-2">Description courte <textarea name="desc" rows="2" placeholder="Sujet abordé, contexte, événement…"></textarea></label>
+            <div class="span-2">
+              <button type="submit" class="btn primary">+ Ajouter ce passage TV</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel-card">
+          <h3>Passages TV enregistrés</h3>
+          <div class="items-list" id="tvList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3 : GALERIES PHOTOS -->
+      <section class="tab-panel" id="tab-galleries">
+        <div class="panel-card">
+          <h2>Ajouter des photos à une galerie</h2>
+          <p class="panel-sub">Choisissez la catégorie, puis importez une photo depuis votre téléphone/PC (compressée automatiquement) ou collez une URL d’image.</p>
+          <form id="galleryForm" class="form-grid">
+            <label>Catégorie / Bouton
+              <select name="category" id="galleryCategorySelect"></select>
+            </label>
+            <label>Titre / Légende <input name="title" type="text" placeholder="Ex : Pleine lune — Tizi-Ouzou" required /></label>
+            <label>Importer une photo (téléphone / PC)
+              <input name="file" id="galleryFileInput" type="file" accept="image/*" />
+            </label>
+            <label>Ou coller l’URL d’une photo <input name="url" type="text" placeholder="https://… ou assets/photos/…" /></label>
+            <label>Date / Détail technique (optionnel) <input name="date" type="text" placeholder="Ex : Canon 600D · 2024" /></label>
+            <label>Description (optionnel) <input name="caption" type="text" placeholder="Ex : Prise au télescope 150/750" /></label>
+            <div class="span-2 upload-preview-wrap hidden" id="uploadPreviewWrap">
+              <img id="uploadPreviewImg" alt="Aperçu" />
+              <span id="uploadPreviewInfo"></span>
+            </div>
+            <div class="span-2">
+              <button type="submit" class="btn primary">+ Ajouter à la galerie</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel-card">
+          <div class="list-header">
+            <h3 id="galleryListTitle">Photos de la catégorie</h3>
+            <select id="galleryFilterSelect" class="compact-select"></select>
+          </div>
+          <div class="gallery-admin-grid" id="galleryAdminGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4 : COMPÉTENCES & SKILLS -->
+      <section class="tab-panel" id="tab-skills">
+        <div class="panel-card">
+          <h2>Ajouter une compétence / un skill</h2>
+          <form id="skillForm" class="form-grid">
+            <label>Compétence <input name="name" type="text" placeholder="Ex : Impression 3D FDM, Fusion 360…" required /></label>
+            <label>Catégorie
+              <select name="category">
+                <option value="Technique">Technique</option>
+                <option value="Formation">Formation</option>
+                <option value="Photo / Astro">Photo / Astro</option>
+                <option value="Outils">Outils</option>
+                <option value="Soft skill">Soft skill</option>
+                <option value="Autre">Autre</option>
+              </select>
+            </label>
+            <label class="span-2">Niveau de maîtrise : <strong id="skillLevelVal">85%</strong>
+              <input name="level" id="skillLevelRange" type="range" min="15" max="100" step="1" value="85" />
+            </label>
+            <div class="span-2">
+              <button type="submit" class="btn primary">+ Ajouter cette compétence</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel-card">
+          <h3>Mes compétences</h3>
+          <div class="items-list" id="skillsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5 : LANGUES -->
+      <section class="tab-panel" id="tab-languages">
+        <div class="panel-card">
+          <h2>Langues</h2>
+          <form id="langForm" class="form-grid">
+            <label>Langue <input name="name" type="text" placeholder="Ex : Espagnol" required /></label>
+            <label>Niveau <input name="level" type="text" placeholder="Ex : Débutant, Intermédiaire, Courant" required /></label>
+            <div class="span-2">
+              <button type="submit" class="btn primary">+ Ajouter cette langue</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel-card">
+          <h3>Langues affichées</h3>
+          <div class="items-list" id="langsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6 : AUTRES -->
+      <section class="tab-panel" id="tab-extras">
+        <div class="panel-card">
+          <h2>Autres éléments (Projets, Certificats, Liens…)</h2>
+          <p class="panel-sub">Ajoutez librement des réalisations, certifications, ateliers ou liens personnels.</p>
+          <form id="extraForm" class="form-grid">
+            <label>Titre <input name="title" type="text" placeholder="Ex : Certification Impression 3D" required /></label>
+            <label>Sous-titre / Date <input name="sub" type="text" placeholder="Ex : 2025 · Tizi-Ouzou" /></label>
+            <label class="span-2">Description <textarea name="desc" rows="2" placeholder="Détails de la réalisation ou du certificat…"></textarea></label>
+            <label class="span-2">Lien (optionnel) <input name="url" type="text" placeholder="https://…" /></label>
+            <div class="span-2">
+              <button type="submit" class="btn primary">+ Ajouter</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel-card">
+          <h3>Éléments ajoutés</h3>
+          <div class="items-list" id="extrasList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 7 : SYNC & SAUVEGARDE -->
+      <section class="tab-panel" id="tab-sync">
+        <div class="panel-card">
+          <h2>Sauvegarde &amp; Synchronisation GitHub</h2>
+          <p class="panel-sub">
+            Vos modifications sont sauvegardées instantanément dans ce navigateur. Pour les partager avec tous les visiteurs sur
+            <strong>chikhiramzi.vercel.app</strong>, exportez le JSON ou copiez la configuration pour la coller dans
+            <code>site-data.js</code> sur GitHub.
+          </p>
+          <div class="sync-actions">
+            <button type="button" class="btn primary" id="btnCopyFullConfig">Copier config GitHub (site-data.js)</button>
+            <button type="button" class="btn ghost" id="btnExportJson">Exporter sauvegarde (.json)</button>
+            <label class="btn ghost file-btn">
+              Importer sauvegarde (.json)
+              <input type="file" id="importJsonInput" accept="application/json,.json" />
+            </label>
+            <button type="button" class="btn danger" id="btnResetAll">Tout réinitialiser</button>
+          </div>
+          <pre class="config-preview" id="configPreview"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="site-data.js?v=40"></script>
+  <script src="admin.js?v=40"></script>
+</body>
+
+</html>

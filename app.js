@@ -1,41 +1,30 @@
 /* ==========================================================================
-   CHIKHI Ramzi — v39 : Icônes 3D Or & Obsidienne en Orbite autour de chaque Objet
-   - Téléphone levé    : QR Code 3D + 12 contacts éparpillés autour du téléphone
-   - Canon 600D levé   : Lune, Paysage, Studio, Trophée gravitent autour
-   - Casquette mil.    : Casquette militaire 3D gravite autour
-   - Combinaison bleue : Moteur, Armoire élec., Usine, Oscilloscope, Diplôme
-   - Blouse blanche    : Soroban, Robotique, Astronomie, Trophée
-   - Fin / Profil      : Oscilloscope, Diplôme, QR vCard + carte QR scannable
+   CHIKHI Ramzi — v40 :
+   - Scroll mobile raccourci & ultra-fluide (420vh + lerp rapide + dots cliquables)
+   - Bouton Canon 600D dédié aux Passages TV (+ petite galerie sur CHAQUE bouton)
+   - Lightbox photo plein écran + données dynamiques depuis site-data.js / admin.html
+   - 3ème Prix 2024 déplacé sur la dernière page (Profil & QR Code)
+   - Correction shutterFlash & synchronisation temps réel avec admin.html
    ========================================================================== */
 
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'chikhi_ramzi_cv3d_contacts_v3';
+  const SD = window.CV_SITE_DATA;
+  const DEFAULT_CONTACTS = SD.DEFAULT_CONTACTS;
+  const ADMIN_PIN_HASH = SD.ADMIN_PIN_HASH;
 
   const T = {
     CONTACTS_END: 0.20,
     HALF: 0.50,
     MILITARY_END: 0.64,
     ELECTRO_END: 0.765,
-    TRAINER_END: 0.94,
-    CLOSING_START: 0.94
+    TRAINER_END: 0.93,
+    CLOSING_START: 0.93
   };
 
-  const DEFAULT_CONTACTS = {
-    fullName: 'CHIKHI Ramzi',
-    phone: '+213 797 73 60 54',
-    phone2: '+213 669 95 52 42',
-    email: 'chikhiramzi1@gmail.com',
-    linkedin: 'https://www.linkedin.com/in/ramzi-chikhi-6a1316318',
-    instagram: 'https://www.instagram.com/art__stronomie/',
-    gallery: 'https://www.instagram.com/art__stronomie/',
-    facebook: 'https://www.facebook.com/profile.php?id=100033254078865&sk=about',
-    snapchat: 'https://www.snapchat.com/add/ramseyrhm?share_id=n0-gm0tEVW0&locale=fr-DZ',
-    press1: 'https://www.elmoudjahid.dz/fr/societe/1er-festival-de-l-astronomie-tizi-ouzou-voyage-intergalactique-pour-des-enfants-sahraouis-186562',
-    press2: 'https://www.ummto.dz/',
-    press3: 'https://lwastj15.vercel.app/'
-  };
+  let siteData = SD.loadSiteData();
+  let contacts = siteData.contacts;
 
   /* Toutes les icônes 3D or & obsidienne BIEN ÉPARPILLÉES autour de chaque objet tenu */
   const ORBIT_ICONS = [
@@ -53,101 +42,105 @@
       action: 'vcard'
     },
 
-    /* -------- 2. APPAREIL PHOTO CANON 600D (video-bureau 4.95s -> 8.25s) -------- */
+    /* -------- 2. APPAREIL PHOTO CANON 600D : PASSAGES TV & GALERIES (video-bureau 4.95s -> 8.25s) -------- */
     {
       id: 'orb-photo-cam',
       video: 'bureau',
       tStart: 4.95, tPeakIn: 5.55, tPeakOut: 7.65, tEnd: 8.25,
-      fixedSlot: [0.13, 0.24],
+      fixedSlot: [0.14, 0.28],
       anchor: [0.43, 0.43],
-      speed: 0.16, size: 102,
+      speed: 0.16, size: 108,
       img: 'assets/icons/photo-camera.webp',
-      label: 'Canon 600D',
-      sub: '@art__stronomie ↗',
-      hrefKey: 'gallery'
+      label: 'Passages TV',
+      sub: '600D · Médias & Galerie',
+      detail: {
+        eyebrow: 'Canon 600D · Médias & Télévision',
+        title: 'Mes Passages TV & Presse',
+        sub: 'Reportages · Interviews · Événements scientifiques',
+        desc: 'Retrouvez mes passages médias, interviews et couvertures vidéo autour de l’astronomie, la robotique et la vulgarisation scientifique.',
+        showTvPassages: true,
+        galleryCat: 'tv',
+        galleryLabel: 'Photos des tournages & passages TV',
+        linkKey: 'instagram',
+        linkLabel: 'Voir @art__stronomie ↗'
+      }
     },
     {
       id: 'orb-photo-moon',
       video: 'bureau',
       tStart: 5.05, tPeakIn: 5.65, tPeakOut: 7.65, tEnd: 8.25,
-      fixedSlot: [0.78, 0.24],
+      fixedSlot: [0.80, 0.28],
       anchor: [0.43, 0.43],
-      speed: 0.16, size: 102,
+      speed: 0.16, size: 106,
       img: 'assets/icons/astro-moon.webp',
       label: 'Photos de Lune',
-      sub: '@art__stronomie ↗',
-      hrefKey: 'instagram'
+      sub: 'Petite galerie',
+      detail: {
+        eyebrow: 'Astrophotographie · @art__stronomie',
+        title: 'Photos de Lune & Ciel nocturne',
+        sub: 'Canon 600D · Captures lunaires & observations',
+        desc: 'Sélection de prises lunaires, phases et nuits des étoiles réalisées en Kabylie et lors des rencontres d’astronomes amateurs.',
+        bullets: [
+          'Captures lunaires & planétaires au Canon 600D',
+          'Nuits des étoiles & sorties d’observation LWASTJ',
+          'Galerie complète sur Instagram @art__stronomie'
+        ],
+        galleryCat: 'moon',
+        galleryLabel: 'Petite galerie · Lune & Étoiles',
+        linkKey: 'instagram',
+        linkLabel: 'Ouvrir @art__stronomie ↗'
+      }
     },
     {
       id: 'orb-photo-land',
       video: 'bureau',
       tStart: 5.10, tPeakIn: 5.70, tPeakOut: 7.65, tEnd: 8.25,
-      fixedSlot: [0.10, 0.56],
+      fixedSlot: [0.14, 0.68],
       anchor: [0.43, 0.43],
-      speed: 0.16, size: 94,
+      speed: 0.16, size: 100,
       img: 'assets/icons/photo-landscape.webp',
       label: 'Belles prises',
-      sub: 'Paysages & Nuits',
+      sub: 'Petite galerie',
       detail: {
-        eyebrow: 'Astrophotographie & Paysages',
+        eyebrow: 'Paysages & Nature',
         title: 'Mes belles prises (@art__stronomie)',
-        sub: 'Canon 600D · Observations & Sorties nature',
-        desc: 'Captures lunaires, ciel nocturne, paysages de Kabylie et reportages scientifiques.',
+        sub: 'Canon 600D · Kabylie & Sorties nature',
+        desc: 'Paysages de montagne, bivouacs, lumières dorées et reportages scientifiques sur le terrain.',
         bullets: [
-          'Astrophotographie lunaire & planétaire au Canon 600D',
-          'Nuits des étoiles & sorties d’observation LWASTJ',
-          'Galerie complète disponible sur Instagram @art__stronomie'
+          'Randonnées, bivouacs & panoramas de Kabylie',
+          'Cadrages naturels & lumière ambiante au Canon 600D',
+          'Galerie complète sur Instagram @art__stronomie'
         ],
-        link: { label: 'Ouvrir @art__stronomie ↗', url: 'https://www.instagram.com/art__stronomie/' }
+        galleryCat: 'landscape',
+        galleryLabel: 'Petite galerie · Belles prises',
+        linkKey: 'gallery',
+        linkLabel: 'Ouvrir la galerie Instagram ↗'
       }
     },
     {
       id: 'orb-photo-studio',
       video: 'bureau',
       tStart: 5.15, tPeakIn: 5.75, tPeakOut: 7.65, tEnd: 8.25,
-      fixedSlot: [0.24, 0.80],
+      fixedSlot: [0.82, 0.68],
       anchor: [0.43, 0.43],
-      speed: 0.16, size: 92,
+      speed: 0.16, size: 98,
       img: 'assets/icons/photo-studio.webp',
       label: 'Studio & Portrait',
-      sub: 'Prise de vue',
+      sub: 'Petite galerie',
       detail: {
         eyebrow: 'Photographie',
         title: 'Prise de vue Studio & Événements',
         sub: 'Canon 600D · Lumière & Cadrage',
-        desc: 'Couverture photo d’ateliers scientifiques, compétitions et portraits.',
+        desc: 'Couverture photo d’ateliers scientifiques, compétitions, portraits et 1er Festival Africain d’Astronomie.',
         bullets: [
           'Prises de vue en studio & lumière contrôlée',
           'Couverture du 1er Festival Africain d’Astronomie (Août 2022)',
           'Montage et mise en valeur visuelle'
         ],
-        link: { label: 'Voir la galerie Instagram ↗', url: 'https://www.instagram.com/art__stronomie/' }
-      }
-    },
-    {
-      id: 'orb-photo-trophy',
-      video: 'bureau',
-      tStart: 5.20, tPeakIn: 5.80, tPeakOut: 7.65, tEnd: 8.25,
-      fixedSlot: [0.87, 0.58],
-      anchor: [0.43, 0.43],
-      speed: 0.16, size: 96,
-      img: 'assets/icons/award-trophy.webp',
-      label: '3ème Prix 2024',
-      sub: 'El Moudjahid 2022',
-      detail: {
-        eyebrow: 'Distinction & Presse',
-        title: '3ème Prix Olympiade d’Astronomie 2024',
-        sub: 'Mostaganem · LWASTJ Tizi-Ouzou',
-        desc: 'Récompense nationale en astronomie et couverture presse lors du 1er Festival Africain d’Astronomie.',
-        bullets: [
-          '3ème Prix « Olympiade Nationale d’Astronomie » 2024 à Mostaganem',
-          'Organisation du 1er Festival Africain d’Astronomie (Août 2022)',
-          'First National Meeting of Young Amateur Astronomers'
-        ],
-        link: {
-          label: 'Lire l’article El Moudjahid (2022) →',
-          url: 'https://www.elmoudjahid.dz/fr/societe/1er-festival-de-l-astronomie-tizi-ouzou-voyage-intergalactique-pour-des-enfants-sahraouis-186562'
-        }
+        galleryCat: 'studio',
+        galleryLabel: 'Petite galerie · Studio & Événements',
+        linkKey: 'instagram',
+        linkLabel: 'Voir la galerie Instagram ↗'
       }
     },
 
@@ -171,7 +164,9 @@
           'Discipline et respect strict des procédures',
           'Coordination et esprit d’équipe en situations exigeantes',
           'Sens des responsabilités et adaptabilité'
-        ]
+        ],
+        galleryCat: 'military',
+        galleryLabel: 'Photos · Parcours militaire'
       }
     },
 
@@ -196,7 +191,9 @@
           'Fiabilité des systèmes',
           'Stratégie de maintenance',
           'Acoustique appliquée'
-        ]
+        ],
+        galleryCat: 'electro',
+        galleryLabel: 'Photos · Projets & Maintenance'
       }
     },
     {
@@ -219,7 +216,9 @@
           'Fonctionnement des armoires électriques',
           'Automates programmables industriels',
           'Maintenance des moteurs de pompage à haut débit'
-        ]
+        ],
+        galleryCat: 'electro',
+        galleryLabel: 'Photos · Terrain & Stage'
       }
     },
     {
@@ -241,7 +240,9 @@
           'Fiabilité et diagnostic des systèmes électromécaniques',
           'Prototypage rapide & éco-conception',
           'Optimisation des coûts et sécurité industrielle'
-        ]
+        ],
+        galleryCat: 'electro',
+        galleryLabel: 'Photos · Maintenance'
       }
     },
     {
@@ -253,18 +254,15 @@
       speed: 0.15, size: 94,
       img: 'assets/icons/skills-oscillo.webp',
       label: 'CAO & Arduino',
-      sub: 'SolidWorks · Élec.',
+      sub: 'SolidWorks · Skills',
       detail: {
         eyebrow: 'Compétences Techniques',
         title: 'Ingénierie, CAO & Électronique',
-        sub: 'Outils & Technologies maîtrisés',
+        sub: 'Outils & Technologies maîtrisés (éditables dans Studio Admin)',
         desc: 'Maîtrise complète de la chaîne conception → simulation → prototypage.',
-        bullets: [
-          'SolidWorks 3D & CAO',
-          'Arduino & simulation électrique',
-          'Outillage électrique & prototypage rapide',
-          'Éco-conception, bureautique & optimisation des coûts'
-        ]
+        showSkills: 'Technique',
+        galleryCat: 'electro',
+        galleryLabel: 'Photos · Prototypes & CAO'
       }
     },
     {
@@ -294,9 +292,9 @@
       id: 'orb-tr-soroban',
       video: 'porte',
       tStart: 5.55, tPeakIn: 6.05, tPeakOut: 8.15, tEnd: 8.65,
-      fixedSlot: [0.13, 0.26],
+      fixedSlot: [0.13, 0.28],
       anchor: [0.71, 0.49],
-      speed: 0.15, size: 102,
+      speed: 0.15, size: 104,
       img: 'assets/icons/trainer-soroban.webp',
       label: 'Soroban',
       sub: 'Formateur & Rubik’s',
@@ -310,16 +308,18 @@
           'EcoProgress : groupes de 8 enfants (6–8 ans) & 4 enfants (10–13 ans)',
           'IDL : préparation aux concours & olympiades de calcul mental et Rubik’s (3×3, 4×4, pyramidal, cylindre)',
           'Eco’Phenix : formation d’adultes (22–34 ans) & fiches techniques sur mesure'
-        ]
+        ],
+        galleryCat: 'trainer',
+        galleryLabel: 'Photos · Ateliers & Formations'
       }
     },
     {
       id: 'orb-tr-robotics',
       video: 'porte',
       tStart: 5.65, tPeakIn: 6.15, tPeakOut: 8.15, tEnd: 8.65,
-      fixedSlot: [0.13, 0.65],
+      fixedSlot: [0.14, 0.68],
       anchor: [0.71, 0.49],
-      speed: 0.15, size: 100,
+      speed: 0.15, size: 102,
       img: 'assets/icons/trainer-robotics.webp',
       label: 'Robotique & Scratch',
       sub: 'LWASTJ · 48 Formateurs',
@@ -332,16 +332,18 @@
           'Formateur Robotique & Électronique — LWASTJ (Sep 2023 – Actuel) : ados & animateurs juniors',
           'Formateur des formateurs Scratch — ODEJ (Oct 2024 – Jan 2025) : 48 animateurs/formateurs sur toute la wilaya de Tizi-Ouzou',
           'Encadrement de TP, évaluation & collaboration inter-formateurs'
-        ]
+        ],
+        galleryCat: 'trainer',
+        galleryLabel: 'Photos · Robotique & ODEJ'
       }
     },
     {
       id: 'orb-tr-astro',
       video: 'porte',
       tStart: 5.75, tPeakIn: 6.25, tPeakOut: 8.15, tEnd: 8.65,
-      fixedSlot: [0.90, 0.34],
+      fixedSlot: [0.89, 0.46],
       anchor: [0.71, 0.49],
-      speed: 0.15, size: 98,
+      speed: 0.15, size: 102,
       img: 'assets/icons/trainer-astro.webp',
       label: 'Astronomie & Clubs',
       sub: 'LWASTJ · GeekTronic',
@@ -356,77 +358,78 @@
           'Membre — Association Algérienne des Jeunes Astronomes Amateurs (2023–Actuel)',
           'Membre — LWASTJ (2021–Actuel) & Les Petits Débrouillards (2020–Actuel)'
         ],
-        link: { label: 'Portail LWASTJ 15 ↗', url: 'https://lwastj15.vercel.app/' }
-      }
-    },
-    {
-      id: 'orb-tr-award',
-      video: 'porte',
-      tStart: 5.80, tPeakIn: 6.30, tPeakOut: 8.15, tEnd: 8.65,
-      fixedSlot: [0.89, 0.72],
-      anchor: [0.71, 0.49],
-      speed: 0.15, size: 92,
-      img: 'assets/icons/award-trophy.webp',
-      label: '3ème Prix 2024',
-      sub: 'El Moudjahid 2022',
-      detail: {
-        eyebrow: 'Distinctions & Presse',
-        title: 'Prix & Reconnaissances',
-        sub: 'Olympiade Nationale d’Astronomie 2024',
-        desc: 'Reconnaissance nationale de l’engagement scientifique et pédagogique.',
-        bullets: [
-          '3ème Prix « Olympiade Nationale d’Astronomie » 2024 à Mostaganem',
-          'Organisation du 1er Festival Africain d’Astronomie (Août 2022)'
-        ],
-        link: {
-          label: 'Lire l’article El Moudjahid (2022) →',
-          url: 'https://www.elmoudjahid.dz/fr/societe/1er-festival-de-l-astronomie-tizi-ouzou-voyage-intergalactique-pour-des-enfants-sahraouis-186562'
-        }
+        galleryCat: 'trainer',
+        galleryLabel: 'Photos · Clubs & Nuits des étoiles',
+        linkKey: 'press3',
+        linkLabel: 'Portail LWASTJ 15 ↗'
       }
     },
 
-    /* -------- 6. PROFIL & FIN (video-portemanteau 8.95s -> 10.0s) -------- */
+    /* -------- 6. PROFIL, 3ÈME PRIX 2024 & QR CODE (dernier chapitre : 8.95s -> fin) -------- */
+    {
+      id: 'orb-end-trophy',
+      video: 'porte',
+      tStart: 8.95, tPeakIn: 9.30, tPeakOut: 11.0, tEnd: 11.5,
+      fixedSlot: [0.14, 0.25],
+      mobileSlot: [0.19, 0.14],
+      anchor: [0.24, 0.46],
+      speed: 0.12, size: 108,
+      img: 'assets/icons/award-trophy.webp',
+      label: '3ème Prix 2024',
+      sub: 'Olympiade Astro',
+      detail: {
+        eyebrow: 'Distinction & Presse · Page finale',
+        title: '3ème Prix Olympiade d’Astronomie 2024',
+        sub: 'Mostaganem · LWASTJ Tizi-Ouzou',
+        desc: 'Récompense nationale en astronomie et couverture presse lors du 1er Festival Africain d’Astronomie.',
+        bullets: [
+          '3ème Prix « Olympiade Nationale d’Astronomie » 2024 à Mostaganem',
+          'Organisation du 1er Festival Africain d’Astronomie (Août 2022)',
+          'First National Meeting of Young Amateur Astronomers'
+        ],
+        galleryCat: 'award',
+        galleryLabel: 'Photos · Remise du 3ème Prix 2024',
+        linkKey: 'press1',
+        linkLabel: 'Lire l’article El Moudjahid (2022) →'
+      }
+    },
     {
       id: 'orb-end-langs',
       video: 'porte',
-      tStart: 8.95, tPeakIn: 9.35, tPeakOut: 10.5, tEnd: 11.0,
-      anchor: [0.22, 0.46],
-      angle: -90, rx: 0.08, ry: 0.16, speed: 0.12, size: 106,
+      tStart: 9.00, tPeakIn: 9.35, tPeakOut: 11.0, tEnd: 11.5,
+      fixedSlot: [0.14, 0.52],
+      mobileSlot: [0.50, 0.14],
+      anchor: [0.24, 0.46],
+      speed: 0.12, size: 96,
       img: 'assets/icons/edu-diploma.webp',
-      label: '4 Langues',
+      label: 'Langues',
       sub: 'Kabyle · Fr · Ar · En',
       detail: {
         eyebrow: 'Profil · Langues & Savoir-être',
-        title: '4 Langues & Atouts Humains',
+        title: 'Langues & Atouts Humains',
         sub: 'Communication multiculturelle & pédagogie',
-        desc: 'Kabyle (maternelle), Français (avancé), Arabe (avancée), Anglais (intermédiaire).',
-        bullets: [
-          'Kabyle : Maternelle',
-          'Français : Avancé',
-          'Arabe : Avancée',
-          'Anglais : Intermédiaire',
-          'Atouts : Travail d’équipe, Créativité & innovation, Initiative recherche, Pédagogie'
-        ]
+        desc: 'Langues parlées et écrites (modifiables dans Studio Admin).',
+        showLanguages: true
       }
     },
     {
       id: 'orb-end-skills',
       video: 'porte',
-      tStart: 9.00, tPeakIn: 9.40, tPeakOut: 10.5, tEnd: 11.0,
-      anchor: [0.22, 0.46],
-      angle: 80, rx: 0.08, ry: 0.16, speed: 0.12, size: 104,
+      tStart: 9.05, tPeakIn: 9.40, tPeakOut: 11.0, tEnd: 11.5,
+      fixedSlot: [0.14, 0.78],
+      mobileSlot: [0.81, 0.14],
+      anchor: [0.24, 0.46],
+      speed: 0.12, size: 96,
       img: 'assets/icons/skills-oscillo.webp',
-      label: 'Skills & Passions',
+      label: 'Skills & Autres',
       sub: 'SolidWorks · Arduino',
       detail: {
         eyebrow: 'Profil complet',
-        title: 'Compétences & Centres d’intérêt',
-        sub: 'Technique & Passions',
+        title: 'Compétences, Skills & Autres',
+        sub: 'Modifiable à tout moment dans Studio Admin',
         desc: 'Alliance de l’ingénierie technique, de la vulgarisation et des passions de terrain.',
-        bullets: [
-          'Techniques : SolidWorks 3D, Arduino, Simulation élec., Outillage élec., Prototypage rapide, Éco-conception, Bureautique, Optimisation coûts',
-          'Passions : Aéromodélisme, Astronomie, Robotique, Automobile, Randonnées & Bivouac, Musique, Football, Associatif'
-        ]
+        showSkills: 'ALL',
+        showExtras: true
       }
     }
   ];
@@ -461,6 +464,14 @@
     setTimeout(() => { if (studioLoader) studioLoader.classList.add('hidden'); }, 220);
   }
   setTimeout(hideLoader, 2800);
+
+  /* ==================== FLASH APPAREIL PHOTO (CANON 600D) ==================== */
+  const shutterFlash = document.getElementById('shutterFlash');
+  function triggerShutterFlash() {
+    if (!shutterFlash) return;
+    shutterFlash.classList.add('flash');
+    setTimeout(() => shutterFlash.classList.remove('flash'), 90);
+  }
 
   /* ==================== 3 BALISES <video> HD ==================== */
   const videoHead = document.getElementById('video-head');
@@ -542,7 +553,6 @@
 
   /* DOM UI */
   const heroOverlay = document.getElementById('heroOverlay');
-  const heroInner = heroOverlay.querySelector('.hero-inner');
   const orbitSpace = document.getElementById('orbitSpace');
   const holoContainer = document.getElementById('holoContacts');
   const phaseLabel = document.getElementById('phaseLabel');
@@ -556,7 +566,6 @@
   const navPills = Array.from(document.querySelectorAll('.nav-pill'));
   const cDots = Array.from(document.querySelectorAll('.c-dot'));
 
-  let contacts = loadContacts();
   let orbitNodes = [];
   let chipNodes = [];
 
@@ -565,11 +574,6 @@
   let lastBureauTime = 0, flashCooldown = 0, lastTime = performance.now();
 
   /* ==================== HELPERS ==================== */
-  function loadContacts() {
-    try { const r = localStorage.getItem(STORAGE_KEY); if (r) return { ...DEFAULT_CONTACTS, ...JSON.parse(r) }; } catch (_) {}
-    return { ...DEFAULT_CONTACTS };
-  }
-  function saveContacts() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts)); } catch (_) {} }
   let toastTimer = null;
   function showToast(msg) {
     toastEl.textContent = msg; toastEl.classList.add('show');
@@ -649,7 +653,7 @@
         }
       }
 
-      node.smoothVis += (target - node.smoothVis) * (1 - Math.exp(-10 * dt));
+      node.smoothVis += (target - node.smoothVis) * (1 - Math.exp(-(isMobile ? 14 : 10) * dt));
       const vis = node.smoothVis;
 
       if (vis <= 0.015) {
@@ -662,7 +666,11 @@
 
       const anchorPt = videoPointToViewport(cfg.anchor[0], cfg.anchor[1]);
       let tx, ty;
-      if (cfg.fixedSlot && !isMobile) {
+      if (isMobile && cfg.mobileSlot) {
+        tx = w * cfg.mobileSlot[0];
+        ty = h * cfg.mobileSlot[1];
+        el.style.setProperty('--sz', '68px');
+      } else if (cfg.fixedSlot && !isMobile) {
         tx = w * cfg.fixedSlot[0];
         ty = h * cfg.fixedSlot[1];
         el.style.setProperty('--sz', `${cfg.size || 100}px`);
@@ -670,23 +678,23 @@
         const angleDeg = (cfg.angle || idx * 65) + Math.sin(timeSec * (cfg.speed || 0.16) * 2.2 + idx) * 10;
         const rad = (angleDeg * Math.PI) / 180;
         const rx = isMobile ? Math.min(w * 0.36, 155) : Math.min(w * (cfg.rx || 0.28), 340);
-        const ry = isMobile ? Math.min(h * 0.24, 160) : Math.min(h * (cfg.ry || 0.30), 250);
+        const ry = isMobile ? Math.min(h * 0.22, 145) : Math.min(h * (cfg.ry || 0.30), 250);
         tx = anchorPt.px + Math.cos(rad) * rx;
         ty = anchorPt.py + Math.sin(rad) * ry;
         if (isMobile) {
-          ty = Math.max(h * 0.52, Math.min(h - 92, ty));
-          el.style.setProperty('--sz', '68px');
+          ty = Math.max(h * 0.54, Math.min(h - 94, ty));
+          el.style.setProperty('--sz', '66px');
         } else {
           el.style.setProperty('--sz', `${cfg.size || 100}px`);
         }
       }
-      tx = Math.max(76, Math.min(w - 76, tx));
-      ty = Math.max(96, Math.min(h - 92, ty));
+      tx = Math.max(isMobile ? 54 : 76, Math.min(w - (isMobile ? 54 : 76), tx));
+      ty = Math.max(82, Math.min(h - 88, ty));
 
-      const bobX = Math.sin(timeSec * 1.5 + idx * 1.2) * 5 * vis;
-      const bobY = Math.cos(timeSec * 1.8 + idx * 0.9) * 6 * vis;
-      const parX = (smoothMouseX - 0.5) * -16 * vis;
-      const parY = (mouseYNorm - 0.5) * -10 * vis;
+      const bobX = Math.sin(timeSec * 1.5 + idx * 1.2) * (isMobile ? 3 : 5) * vis;
+      const bobY = Math.cos(timeSec * 1.8 + idx * 0.9) * (isMobile ? 3 : 6) * vis;
+      const parX = isMobile ? 0 : (smoothMouseX - 0.5) * -16 * vis;
+      const parY = isMobile ? 0 : (mouseYNorm - 0.5) * -10 * vis;
 
       const x = anchorPt.px + (tx - anchorPt.px) * vis + bobX + parX;
       const y = anchorPt.py + (ty - anchorPt.py) * vis + bobY + parY;
@@ -703,7 +711,6 @@
     const num1Digits = (contacts.phone || '').replace(/\D/g, '');
     const tel1 = (contacts.phone || '').replace(/[^\d+]/g, '');
     const tel2 = (contacts.phone2 || '').replace(/[^\d+]/g, '');
-    // Deux ailes larges et bien espacées (6 à gauche, 6 à droite) : zéro encombrement !
     return [
       { key: 'email',     label: 'Email',        value: contacts.email,    href: `mailto:${contacts.email}`, color: 'linear-gradient(135deg,#ea580c,#c2410c)', sx: 0.14, sy: 0.18 },
       { key: 'phone',     label: 'Tél 1',        value: contacts.phone,    href: `tel:${tel1}`,      color: 'linear-gradient(135deg,#16a34a,#059669)', sx: 0.11, sy: 0.31 },
@@ -720,6 +727,10 @@
     ].filter((c) => c.value && c.href && c.href.trim().length > 0);
   }
 
+  function cleanTelLine(phone) {
+    const p = (phone || '').replace(/[^\d+]/g, '');
+    return p ? `TEL;TYPE=CELL:${p}` : '';
+  }
   function buildVCard() {
     const clean1 = (contacts.phone || '').replace(/[^\d+]/g, '');
     const clean2 = (contacts.phone2 || '').replace(/[^\d+]/g, '');
@@ -727,7 +738,7 @@
       'BEGIN:VCARD',
       'VERSION:3.0',
       `FN:${contacts.fullName || 'CHIKHI Ramzi'}`,
-      'TITLE:Electromecanicien & Formateur Soroban, Robotique & Astronomie',
+      `TITLE:${contacts.title || 'Electromecanicien & Formateur Soroban, Robotique & Astronomie'}`,
       clean1 ? `TEL;TYPE=CELL:${clean1}` : '',
       clean2 ? `TEL;TYPE=CELL:${clean2}` : '',
       contacts.email ? `EMAIL:${contacts.email}` : '',
@@ -741,8 +752,23 @@
   function renderClosingQR() {
     const qrCanvas = document.getElementById('closingQrCanvas');
     if (qrCanvas && window.QRCodeLib && typeof window.QRCodeLib.toCanvas === 'function') {
-      window.QRCodeLib.toCanvas(qrCanvas, buildVCard(), { width: 200, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#111827', light: '#fffdf7' } }, () => {});
+      const compactVCard = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `FN:${contacts.fullName || 'CHIKHI Ramzi'}`,
+        cleanTelLine(contacts.phone),
+        contacts.email ? `EMAIL:${contacts.email}` : '',
+        contacts.linkedin ? `URL:${contacts.linkedin}` : '',
+        'END:VCARD'
+      ].filter(Boolean).join('\r\n');
+      window.QRCodeLib.toCanvas(qrCanvas, compactVCard, { width: 140, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#111827', light: '#fffdf7' } }, () => {});
     }
+    const nameEl = document.getElementById('closingFullName');
+    const titleEl = document.getElementById('closingTitle');
+    if (nameEl) nameEl.textContent = contacts.fullName || 'CHIKHI Ramzi';
+    if (titleEl && contacts.title) titleEl.textContent = contacts.title;
+    const apex3d = document.getElementById('apex3dPortal');
+    if (apex3d && contacts.apex3d) apex3d.href = SD.sanitizeUrl(contacts.apex3d);
   }
   function downloadVCard() {
     const blob = new Blob([buildVCard()], { type: 'text/vcard;charset=utf-8' });
@@ -763,6 +789,16 @@
   ['btnDownloadVcf', 'btnHeroVcf'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', downloadVCard); });
   const btnDownloadQr = document.getElementById('btnDownloadQr');
   if (btnDownloadQr) btnDownloadQr.addEventListener('click', downloadQRPng);
+
+  const closingAwardBadge = document.getElementById('closingAwardBadge');
+  if (closingAwardBadge) {
+    const openAward = () => {
+      const trophy = ORBIT_ICONS.find((x) => x.id === 'orb-end-trophy');
+      if (trophy && trophy.detail) openDetail(trophy.detail);
+    };
+    closingAwardBadge.addEventListener('click', openAward);
+    closingAwardBadge.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAward(); } });
+  }
 
   function renderHoloContacts() {
     orbitNodes.forEach((n) => {
@@ -794,8 +830,6 @@
     const w = window.innerWidth, h = window.innerHeight;
     const isMobile = w <= 820;
     const phone = videoPointToViewport(0.64, 0.37);
-    const baseRx = Math.min(w * 0.22, 260);
-    const baseRy = Math.min(h * 0.26, 195);
 
     chipNodes.forEach(({ el, item, idx }) => {
       if (showAmount <= 0.01) {
@@ -813,42 +847,158 @@
         tx = Math.max(108, Math.min(w - 108, w * item.sx));
         ty = Math.max(82, Math.min(h - 78, h * item.sy));
       }
-      const x = phone.px + (tx - phone.px) * local + Math.sin(timeSec * 1.4 + idx * 0.9) * 5 * local + (smoothMouseX - 0.5) * -16 * local;
-      const y = phone.py + (ty - phone.py) * local + Math.cos(timeSec * 1.7 + idx * 1.1) * 6 * local + (mouseYNorm - 0.5) * -10 * local;
+      const x = phone.px + (tx - phone.px) * local + Math.sin(timeSec * 1.4 + idx * 0.9) * (isMobile ? 2 : 5) * local + (isMobile ? 0 : (smoothMouseX - 0.5) * -16 * local);
+      const y = phone.py + (ty - phone.py) * local + Math.cos(timeSec * 1.7 + idx * 1.1) * (isMobile ? 2 : 6) * local + (isMobile ? 0 : (mouseYNorm - 0.5) * -10 * local);
       el.style.opacity = local.toFixed(3);
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${(0.25 + 0.75 * local).toFixed(3)})`;
       el.classList.toggle('interactive', local > 0.55);
     });
   }
 
-  /* ==================== MODALES ==================== */
+  /* ==================== LIGHTBOX PHOTO ==================== */
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCap = document.getElementById('lbCap');
+  let lbItems = [], lbIndex = 0;
+
+  function openLightbox(items, startIdx) {
+    if (!items || !items.length) return;
+    lbItems = items;
+    lbIndex = Math.max(0, Math.min(items.length - 1, startIdx || 0));
+    renderLightbox();
+    lightbox.classList.add('open');
+  }
+  function renderLightbox() {
+    const it = lbItems[lbIndex];
+    if (!it) return;
+    lbImg.src = it.src;
+    lbImg.alt = it.title || '';
+    const bits = [it.title, it.date, it.caption].filter(Boolean);
+    lbCap.textContent = bits.join(' — ');
+    document.getElementById('lbPrev').style.display = lbItems.length > 1 ? 'grid' : 'none';
+    document.getElementById('lbNext').style.display = lbItems.length > 1 ? 'grid' : 'none';
+  }
+  document.getElementById('lbClose').addEventListener('click', () => lightbox.classList.remove('open'));
+  document.getElementById('lbPrev').addEventListener('click', () => { lbIndex = (lbIndex - 1 + lbItems.length) % lbItems.length; renderLightbox(); });
+  document.getElementById('lbNext').addEventListener('click', () => { lbIndex = (lbIndex + 1) % lbItems.length; renderLightbox(); });
+  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+
+  /* ==================== MODALES (AVEC TV, GALERIE, SKILLS & AUTRES) ==================== */
   function openDetail(d) {
     document.getElementById('detailEyebrow').textContent = d.eyebrow || '';
     document.getElementById('detailTitle').textContent = d.title || '';
     document.getElementById('detailSub').textContent = d.sub || '';
     document.getElementById('detailDesc').textContent = d.desc || '';
-    document.getElementById('detailList').innerHTML = (d.bullets || []).map((b) => `<li>${esc(b)}</li>`).join('');
-    document.getElementById('detailLinks').innerHTML = d.link ? `<a href="${esc(d.link.url)}" target="_blank" rel="noopener noreferrer">${esc(d.link.label)}</a>` : '';
+
+    const listEl = document.getElementById('detailList');
+    if (d.showLanguages) {
+      listEl.innerHTML = (siteData.languages || []).map((l) => `<li><strong>${esc(l.name)}</strong> : ${esc(l.level)}</li>`).join('');
+    } else {
+      listEl.innerHTML = (d.bullets || []).map((b) => `<li>${esc(b)}</li>`).join('');
+    }
+
+    // Passages TV (bouton Canon 600D)
+    const tvEl = document.getElementById('detailTvList');
+    if (d.showTvPassages) {
+      const tvs = siteData.tvPassages || [];
+      tvEl.innerHTML = tvs.length
+        ? tvs.map((t) => `
+          <div class="tv-item">
+            <strong>📺 ${esc(t.title)}</strong>
+            <span class="tv-meta">${esc(t.media)}${t.date ? ` · ${esc(t.date)}` : ''}</span>
+            ${t.desc ? `<p>${esc(t.desc)}</p>` : ''}
+            ${t.url ? `<a href="${esc(SD.sanitizeUrl(t.url))}" target="_blank" rel="noopener noreferrer">Voir le passage / article ↗</a>` : ''}
+          </div>
+        `).join('')
+        : `<div class="tv-item"><p>Ajoutez vos passages TV dans le Studio Admin.</p></div>`;
+    } else {
+      tvEl.innerHTML = '';
+    }
+
+    // Compétences / Skills & Autres
+    const skillsEl = document.getElementById('detailSkills');
+    if (d.showSkills) {
+      const list = d.showSkills === 'ALL'
+        ? (siteData.skills || [])
+        : (siteData.skills || []).filter((s) => s.category === d.showSkills);
+      let html = list.map((s) => `
+        <div class="skill-row">
+          <div class="skill-row-head"><strong>${esc(s.name)}</strong><span>${esc(s.category)} · ${Number(s.level) || 80}%</span></div>
+          <div class="skill-bar"><i style="width:${Math.max(10, Math.min(100, Number(s.level) || 80))}%"></i></div>
+        </div>
+      `).join('');
+      if (d.showExtras && (siteData.extras || []).length) {
+        html += siteData.extras.map((ex) => `
+          <div class="tv-item">
+            <strong>✦ ${esc(ex.title)}</strong>
+            ${ex.sub ? `<span class="tv-meta">${esc(ex.sub)}</span>` : ''}
+            ${ex.desc ? `<p>${esc(ex.desc)}</p>` : ''}
+            ${ex.url ? `<a href="${esc(SD.sanitizeUrl(ex.url))}" target="_blank" rel="noopener noreferrer">Ouvrir ↗</a>` : ''}
+          </div>
+        `).join('');
+      }
+      skillsEl.innerHTML = html;
+    } else {
+      skillsEl.innerHTML = '';
+    }
+
+    // Petite galerie photo (pour TOUS les boutons Astro/Photo et autres sections ayant une galerie)
+    const galWrap = document.getElementById('detailGalleryWrap');
+    if (d.galleryCat) {
+      const photos = (siteData.galleries && Array.isArray(siteData.galleries[d.galleryCat])) ? siteData.galleries[d.galleryCat] : [];
+      const adminUrl = `admin.html?tab=galleries&cat=${encodeURIComponent(d.galleryCat)}`;
+      const headHtml = `<div class="detail-gallery-head"><span>${esc(d.galleryLabel || 'Petite galerie')}</span><a href="${adminUrl}">+ Ajouter photos ↗</a></div>`;
+      if (photos.length) {
+        galWrap.innerHTML = `${headHtml}<div class="detail-gallery">${photos.map((p, i) => `
+          <button type="button" class="dg-tile" data-lb-idx="${i}" aria-label="${esc(p.title)}">
+            <img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy" />
+            <span>${esc(p.title)}</span>
+          </button>
+        `).join('')}</div>`;
+        galWrap.querySelectorAll('[data-lb-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => openLightbox(photos, Number(btn.dataset.lbIdx)));
+        });
+      } else {
+        // 3 emplacements élégants prêts à accueillir les photos de Ramzi via Studio Admin
+        const placeholders = d.galleryCat === 'tv'
+          ? ['Tournage TV', 'Interview', 'Coulisses']
+          : d.galleryCat === 'moon'
+            ? ['Pleine Lune', 'Croissant', 'Ciel étoilé']
+            : d.galleryCat === 'landscape'
+              ? ['Kabylie', 'Coucher de soleil', 'Bivouac']
+              : ['Portrait', 'Atelier', 'Événement'];
+        galWrap.innerHTML = `${headHtml}<div class="detail-gallery">${placeholders.map((lbl) => `
+          <a href="${adminUrl}" class="dg-empty-slot" title="Ajouter une photo dans ${esc(lbl)}">
+            <b>＋</b>
+            <small>${esc(lbl)}<br/>Ajouter</small>
+          </a>
+        `).join('')}</div>`;
+      }
+    } else {
+      galWrap.innerHTML = '';
+    }
+
+    // Liens externes
+    const linksEl = document.getElementById('detailLinks');
+    const url = d.linkKey ? contacts[d.linkKey] : (d.link && d.link.url);
+    const label = d.linkLabel || (d.link && d.link.label);
+    linksEl.innerHTML = url
+      ? `<a href="${esc(SD.sanitizeUrl(url))}" target="_blank" rel="noopener noreferrer">${esc(label || 'Ouvrir ↗')}</a>`
+      : '';
+
     detailBackdrop.classList.add('open');
   }
   document.getElementById('btnCloseDetail').addEventListener('click', () => detailBackdrop.classList.remove('open'));
   detailBackdrop.addEventListener('click', (e) => { if (e.target === detailBackdrop) detailBackdrop.classList.remove('open'); });
 
-  const ADMIN_PIN_HASH = '85d6385b945c0d602103db39b0b654b2af93b5127938e26a959c123f0789b948';
   let adminUnlocked = false;
-  async function sha256Hex(text) {
-    if (window.crypto && window.crypto.subtle) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-    }
-    return '';
-  }
   async function requestAdminEdit() {
     if (!adminUnlocked) {
       const entered = window.prompt('Accès propriétaire — Entrez votre code PIN :');
       if (entered === null) return;
-      if ((await sha256Hex(entered.trim())) !== ADMIN_PIN_HASH) { showToast('⛔ Accès refusé'); return; }
+      if ((await SD.sha256Hex(entered.trim())) !== ADMIN_PIN_HASH) { showToast('⛔ Accès refusé'); return; }
       adminUnlocked = true;
+      sessionStorage.setItem('cv_admin_unlocked', '1');
     }
     Object.keys(DEFAULT_CONTACTS).forEach((k) => { if (contactsForm.elements[k]) contactsForm.elements[k].value = contacts[k] || ''; });
     editBackdrop.classList.add('open');
@@ -856,24 +1006,49 @@
   document.getElementById('btnCloseEdit').addEventListener('click', () => editBackdrop.classList.remove('open'));
   editBackdrop.addEventListener('click', (e) => { if (e.target === editBackdrop) editBackdrop.classList.remove('open'); });
   const btnCopyConfig = document.getElementById('btnCopyConfig');
-  if (btnCopyConfig) btnCopyConfig.addEventListener('click', () => copyText(`const DEFAULT_CONTACTS = ${JSON.stringify(contacts, null, 2)};`, 'Config GitHub copiée'));
+  if (btnCopyConfig) btnCopyConfig.addEventListener('click', () => copyText(`const DEFAULT_SITE_DATA = ${JSON.stringify(siteData, null, 2)};`, 'Config GitHub copiée'));
 
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); requestAdminEdit(); }
-    if (e.key === 'Escape') { detailBackdrop.classList.remove('open'); editBackdrop.classList.remove('open'); }
+    if (e.key === 'Escape') {
+      lightbox.classList.remove('open');
+      detailBackdrop.classList.remove('open');
+      editBackdrop.classList.remove('open');
+    }
+    if (lightbox.classList.contains('open')) {
+      if (e.key === 'ArrowLeft') { lbIndex = (lbIndex - 1 + lbItems.length) % lbItems.length; renderLightbox(); }
+      if (e.key === 'ArrowRight') { lbIndex = (lbIndex + 1) % lbItems.length; renderLightbox(); }
+    }
   });
   if (new URLSearchParams(window.location.search).get('admin') === '1') setTimeout(requestAdminEdit, 450);
 
   contactsForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    for (const [k, v] of new FormData(e.target).entries()) contacts[k] = String(v).trim();
-    saveContacts(); renderHoloContacts(); editBackdrop.classList.remove('open');
+    for (const [k, v] of new FormData(e.target).entries()) siteData.contacts[k] = String(v).trim();
+    contacts = siteData.contacts;
+    SD.saveSiteData(siteData);
+    renderHoloContacts();
+    editBackdrop.classList.remove('open');
     showToast('✓ Coordonnées mises à jour !');
   });
   document.getElementById('btnResetContacts').addEventListener('click', () => {
-    contacts = { ...DEFAULT_CONTACTS }; saveContacts(); renderHoloContacts(); requestAdminEdit();
+    siteData.contacts = { ...DEFAULT_CONTACTS };
+    contacts = siteData.contacts;
+    SD.saveSiteData(siteData);
+    renderHoloContacts();
+    requestAdminEdit();
     showToast('Coordonnées réinitialisées');
   });
+
+  // Rafraîchit automatiquement si modifié dans un autre onglet (admin.html)
+  window.addEventListener('storage', (e) => {
+    if (e.key === SD.STORAGE_KEY) {
+      siteData = SD.loadSiteData();
+      contacts = siteData.contacts;
+      renderHoloContacts();
+    }
+  });
+
   document.addEventListener('click', (e) => {
     const jump = e.target.closest('[data-jump]');
     if (!jump) return;
@@ -899,13 +1074,17 @@
     return clamp01(window.scrollY / maxScroll);
   }
   function initScrollTrigger() {
+    const isMob = window.innerWidth <= 820;
     if (window.gsap && window.ScrollTrigger) {
       gsapActive = true;
       window.gsap.registerPlugin(window.ScrollTrigger);
       window.ScrollTrigger.create({
-        trigger: '#scrollTrack', start: 'top top', end: 'bottom bottom', scrub: 0.5,
+        trigger: '#scrollTrack', start: 'top top', end: 'bottom bottom', scrub: isMob ? 0.2 : 0.45,
         onUpdate: (self) => { targetProgress = clamp01(self.progress); }
       });
+      window.addEventListener('resize', () => {
+        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+      }, { passive: true });
     } else {
       window.addEventListener('scroll', () => { targetProgress = readNativeProgress(); }, { passive: true });
     }
@@ -918,15 +1097,15 @@
     let ch = 0, label = 'Accueil';
     if (atTop)                   { ch = 0; label = headReady ? 'Regard · Souris' : 'Accueil'; }
     else if (p < T.CONTACTS_END) { ch = 1; label = 'Contacts'; }
-    else if (p < T.HALF)         { ch = 2; label = 'Canon 600D · Lune'; }
+    else if (p < T.HALF)         { ch = 2; label = 'TV · Astro / Photo'; }
     else if (p < T.MILITARY_END) { ch = 3; label = 'Militaire'; }
     else if (p < T.ELECTRO_END)  { ch = 4; label = 'Électroméca'; }
     else if (p < T.TRAINER_END)  { ch = 5; label = 'Formateur'; }
-    else                         { ch = 6; label = 'Profil & QR'; }
+    else                         { ch = 6; label = '3ème Prix · QR'; }
     phaseLabel.textContent = label;
     navPills.forEach((b, i) => b.classList.toggle('active', i === ch));
     cDots.forEach((d, i) => d.classList.toggle('active', i === ch));
-    closingCard.classList.toggle('visible', !atTop && p >= (window.innerWidth <= 820 ? 0.96 : T.CLOSING_START));
+    closingCard.classList.toggle('visible', !atTop && p >= (window.innerWidth <= 820 ? 0.94 : T.CLOSING_START));
   }
 
   /* ==================== BOUCLE rAF ==================== */
@@ -936,9 +1115,10 @@
     lastTime = now;
     if (flashCooldown > 0) flashCooldown -= dt;
 
+    const isMobile = window.innerWidth <= 820;
     if (!gsapActive) targetProgress = readNativeProgress();
     smoothMouseX += (targetMouseX - smoothMouseX) * (1 - Math.exp(-9 * dt));
-    smoothProgress += (targetProgress - smoothProgress) * (1 - Math.exp(-10 * dt));
+    smoothProgress += (targetProgress - smoothProgress) * (1 - Math.exp(-(isMobile ? 16 : 10) * dt));
     if (Math.abs(targetProgress - smoothProgress) < 0.00015) smoothProgress = targetProgress;
 
     const atTop = window.scrollY <= 20;
@@ -995,13 +1175,11 @@
       else if (bt <= 2.90) phoneTarget = 1;
       else phoneTarget = 1 - smoothstep((bt - 2.90) / 0.45);
     }
-    smoothPhoneShow += (phoneTarget - smoothPhoneShow) * (1 - Math.exp(-12 * dt));
+    smoothPhoneShow += (phoneTarget - smoothPhoneShow) * (1 - Math.exp(-(isMobile ? 16 : 12) * dt));
     if (smoothPhoneShow < 0.004) smoothPhoneShow = 0;
     updateScatteredContacts(smoothPhoneShow, timeSec);
 
-    // Icônes 3D or & obsidienne en orbite autour de chaque objet tenu !
     updateOrbitIcons(dt, timeSec, atTop, p, bt, pt);
-
     updateHUD(p, atTop);
     requestAnimationFrame(tick);
   }

@@ -13,11 +13,11 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap"
     rel="stylesheet" />
   <link rel="icon" type="image/webp" href="assets/ramzi-logo.webp" />
-  <link rel="stylesheet" href="styles.css?v=39" />
+  <link rel="stylesheet" href="styles.css?v=40" />
 </head>
 
 <body>
-  <!-- Écran de chargement studio (remplace l'ancien préchargeur 240 images) -->
+  <!-- Écran de chargement studio -->
   <div class="studio-loader" id="studioLoader" role="status" aria-live="polite">
     <div class="loader-card">
       <div class="loader-media">
@@ -51,6 +51,8 @@
 
     <div class="hud-actions">
       <div class="hud-phase" id="phaseLabel">Accueil</div>
+      <a href="admin.html" class="hud-admin-btn" id="btnHudAdmin" title="Studio Admin (modifier photos, TV, skills…)"
+        aria-label="Ouvrir le Studio Admin">✎</a>
     </div>
   </header>
 
@@ -70,9 +72,10 @@
     <source src="./assets/gestes-portemanteau.webm" type="video/webm" />
   </video>
 
-  <!-- Scène fixe (sans effet bleu WebGL, vignettes ultra-légères pour garder le personnage net) -->
+  <!-- Scène fixe -->
   <div class="stage-fixed" id="stageFixed">
     <div class="studio-vignette" aria-hidden="true"></div>
+    <div class="shutter-flash" id="shutterFlash" aria-hidden="true"></div>
 
     <!-- Icône 3D Apex 3D DZ en haut à gauche sur la page d'accueil -->
     <a id="apex3dPortal" class="apex3d-portal" href="https://www.instagram.com/apex_3d.dz/" target="_blank"
@@ -81,7 +84,7 @@
       <span class="apex3d-tip">Impressions 3D<small>@apex_3d.dz ↗</small></span>
     </a>
 
-    <!-- HERO : Nouvelle plaque en laiton & obsidienne avec boutons interactifs -->
+    <!-- HERO : Plaque en laiton & obsidienne avec boutons interactifs -->
     <section class="hero-overlay" id="heroOverlay" aria-label="CHIKHI Ramzi — Portfolio Studio">
       <div class="hero-plaque-wrap">
         <img class="hero-plaque-img" src="assets/hero-plaque.webp"
@@ -99,8 +102,11 @@
     <!-- Icônes / cartes contacts éparpillées autour du téléphone quand il est entièrement levé -->
     <div class="holo-contacts" id="holoContacts" aria-label="Coordonnées et réseaux sociaux"></div>
 
-    <!-- Carte signature de fin avec QR Code vCard -->
+    <!-- Carte signature de fin avec QR Code vCard + Distinction 3ème Prix 2024 -->
     <aside class="closing-card" id="closingCard">
+      <div class="closing-award" id="closingAwardBadge" role="button" tabindex="0">
+        🏆 <strong>3ème Prix 2024</strong> · Olympiade Nationale d’Astronomie (Mostaganem)
+      </div>
       <div class="closing-layout">
         <div class="closing-qr-box">
           <canvas id="closingQrCanvas" width="150" height="150"></canvas>
@@ -108,8 +114,8 @@
         </div>
         <div class="closing-copy">
           <span class="eyebrow">Merci de votre visite</span>
-          <h2>CHIKHI Ramzi</h2>
-          <p>Électromécanicien · Formateur Soroban, Robotique &amp; Astronomie — Tizi-Ouzou, Algérie</p>
+          <h2 id="closingFullName">CHIKHI Ramzi</h2>
+          <p id="closingTitle">Électromécanicien · Formateur Soroban, Robotique &amp; Astronomie — Tizi-Ouzou, Algérie</p>
           <div class="closing-btns">
             <button class="hud-btn" id="btnDownloadVcf">Contact (.vcf)</button>
             <button class="hud-btn ghost" id="btnDownloadQr">QR (.png)</button>
@@ -120,20 +126,20 @@
       </div>
     </aside>
 
-    <!-- Bas de page discret -->
+    <!-- Bas de page discret (points cliquables sur mobile & desktop) -->
     <div class="hud-bottom">
       <div class="scroll-hint" id="scrollHint">
         <span class="scroll-mouse"></span>
         <span>Scrollez</span>
       </div>
-      <div class="chapter-dots" aria-hidden="true">
-        <span class="c-dot" data-dot="0"></span>
-        <span class="c-dot" data-dot="1"></span>
-        <span class="c-dot" data-dot="2"></span>
-        <span class="c-dot" data-dot="3"></span>
-        <span class="c-dot" data-dot="4"></span>
-        <span class="c-dot" data-dot="5"></span>
-        <span class="c-dot" data-dot="6"></span>
+      <div class="chapter-dots" aria-label="Accès rapide aux chapitres">
+        <button type="button" class="c-dot" data-dot="0" data-jump="0" aria-label="Accueil"></button>
+        <button type="button" class="c-dot" data-dot="1" data-jump="0.115" aria-label="Contacts"></button>
+        <button type="button" class="c-dot" data-dot="2" data-jump="0.325" aria-label="Astro et Photo"></button>
+        <button type="button" class="c-dot" data-dot="3" data-jump="0.58" aria-label="Militaire"></button>
+        <button type="button" class="c-dot" data-dot="4" data-jump="0.70" aria-label="Électromécanique"></button>
+        <button type="button" class="c-dot" data-dot="5" data-jump="0.85" aria-label="Formateur"></button>
+        <button type="button" class="c-dot" data-dot="6" data-jump="0.97" aria-label="Profil et QR Code"></button>
       </div>
       <div class="scroll-meter" aria-hidden="true">
         <div class="scroll-meter-fill" id="scrollMeterFill"></div>
@@ -141,7 +147,7 @@
     </div>
   </div>
 
-  <!-- Modale de détail immersif -->
+  <!-- Modale de détail immersif (avec Passages TV, Petite Galerie & Skills dynamiques) -->
   <div class="detail-backdrop" id="detailBackdrop" role="dialog" aria-modal="true" aria-label="Détail du parcours">
     <div class="detail-panel">
       <button class="modal-close" id="btnCloseDetail" aria-label="Fermer">✕</button>
@@ -150,17 +156,31 @@
       <p class="detail-sub" id="detailSub"></p>
       <p class="detail-desc" id="detailDesc"></p>
       <ul class="detail-list" id="detailList"></ul>
+      <div class="detail-tv-list" id="detailTvList"></div>
+      <div class="detail-skills" id="detailSkills"></div>
+      <div class="detail-gallery-wrap" id="detailGalleryWrap"></div>
       <div class="detail-links" id="detailLinks"></div>
     </div>
   </div>
 
-  <!-- Modale d'édition rapide des coordonnées (localStorage + copie config GitHub) -->
+  <!-- Visionneuse plein écran (Lightbox) pour les galeries photos -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu photo">
+    <button type="button" class="lb-close" id="lbClose" aria-label="Fermer">✕</button>
+    <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Photo précédente">‹</button>
+    <figure class="lb-fig">
+      <img id="lbImg" alt="" />
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+    <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Photo suivante">›</button>
+  </div>
+
+  <!-- Modale d'édition rapide des coordonnées (localStorage + copie config GitHub + lien Studio Admin complet) -->
   <div class="detail-backdrop" id="editBackdrop" role="dialog" aria-modal="true" aria-label="Modifier mes coordonnées">
     <div class="detail-panel edit-panel">
       <button class="modal-close" id="btnCloseEdit" aria-label="Fermer">✕</button>
       <span class="eyebrow">Sauvegarde locale</span>
       <h2>Mes Coordonnées WebGL</h2>
-      <p class="detail-sub">Modifiez vos liens ou numéros : vos contacts se mettent à jour instantanément.</p>
+      <p class="detail-sub">Modifiez vos liens ou numéros, ou ouvrez le Studio Admin complet pour ajouter photos, passages TV, compétences et langues.</p>
       <form id="contactsForm" class="edit-grid">
         <label>Nom complet <input name="fullName" type="text" /></label>
         <label>Email <input name="email" type="email" /></label>
@@ -173,9 +193,11 @@
         <label>Snapchat (Ramsey Rhm) <input name="snapchat" type="text" /></label>
         <label>Presse 1 · El Moudjahid <input name="press1" type="text" /></label>
         <label>Web · UMMTO <input name="press2" type="text" /></label>
-        <label class="span-2">Web · LWASTJ 15 <input name="press3" type="text" placeholder="https://..." /></label>
+        <label>Web · LWASTJ 15 <input name="press3" type="text" placeholder="https://..." /></label>
+        <label class="span-2">Instagram · Apex 3D DZ <input name="apex3d" type="text" placeholder="https://www.instagram.com/apex_3d.dz/" /></label>
         <div class="edit-actions span-2">
           <button type="submit" class="hud-btn">Enregistrer (local)</button>
+          <a href="admin.html" class="hud-btn ghost">Studio Admin complet ↗</a>
           <button type="button" class="hud-btn ghost" id="btnCopyConfig">Copier config GitHub</button>
           <button type="button" class="hud-btn ghost" id="btnResetContacts">Réinitialiser</button>
         </div>
@@ -187,9 +209,10 @@
   <main class="scroll-track" id="scrollTrack" aria-hidden="true"></main>
 
   <script src="vendor/qrcode.min.js"></script>
+  <script src="site-data.js?v=40"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-  <script src="app.js?v=39" defer></script>
+  <script src="app.js?v=40" defer></script>
 </body>
 
 </html>

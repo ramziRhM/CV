@@ -1,0 +1,483 @@
+/* ==========================================================================
+   CHIKHI Ramzi — Logique du Studio Admin (admin.html)
+   Partage exactement les données et le code PIN avec index.html via site-data.js
+   ========================================================================== */
+
+(() => {
+  'use strict';
+
+  const SD = window.CV_SITE_DATA;
+  if (!SD) return;
+
+  let data = SD.loadSiteData();
+  let pendingImageDataUrl = '';
+  let activeGalleryFilter = 'tv';
+
+  const lockScreen = document.getElementById('lockScreen');
+  const lockForm = document.getElementById('lockForm');
+  const pinInput = document.getElementById('pinInput');
+  const lockErr = document.getElementById('lockErr');
+  const adminShell = document.getElementById('adminShell');
+  const toastEl = document.getElementById('toast');
+
+  const storageText = document.getElementById('storageText');
+  const storageFill = document.getElementById('storageFill');
+  const configPreview = document.getElementById('configPreview');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+    } else {
+      fallbackCopy(text, okMsg);
+    }
+  }
+  function fallbackCopy(text, okMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    showToast(okMsg);
+  }
+
+  function persist(msg) {
+    const res = SD.saveSiteData(data);
+    if (!res.ok) {
+      showToast(`⚠ Sauvegarde échouée : ${res.error}`);
+      return false;
+    }
+    data = res.data;
+    updateStorageUI();
+    updateConfigPreview();
+    if (msg) showToast(msg);
+    return true;
+  }
+
+  function updateStorageUI() {
+    const bytes = SD.getStorageBytes();
+    const maxBytes = 4.5 * 1024 * 1024;
+    const pct = Math.min(100, (bytes / maxBytes) * 100);
+    const label = bytes < 1024 * 1024
+      ? `${(bytes / 1024).toFixed(1)} Ko`
+      : `${(bytes / (1024 * 1024)).toFixed(2)} Mo`;
+    storageText.textContent = `Stockage local : ${label} / 4,5 Mo`;
+    storageFill.style.width = `${Math.max(2, pct).toFixed(1)}%`;
+  }
+
+  function updateConfigPreview() {
+    const slim = SD.clone(data);
+    // Remplace les très longues dataURLs base64 uniquement dans l'aperçu lisible si besoin
+    configPreview.textContent = `const DEFAULT_SITE_DATA = ${JSON.stringify(slim, null, 2)};`;
+  }
+
+  /* ==================== LOCK PIN ==================== */
+  function unlock() {
+    lockScreen.classList.add('hidden');
+    adminShell.classList.remove('hidden');
+    sessionStorage.setItem('cv_admin_unlocked', '1');
+    renderAll();
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    const cat = params.get('cat');
+    if (cat && SD.GALLERY_CATEGORIES[cat]) {
+      activeGalleryFilter = cat;
+      document.getElementById('galleryCategorySelect').value = cat;
+      document.getElementById('galleryFilterSelect').value = cat;
+      renderGalleryList();
+    }
+    if (tab) switchTab(tab);
+  }
+
+  lockForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    lockErr.textContent = '';
+    const hash = await SD.sha256Hex(pinInput.value.trim());
+    if (hash !== SD.ADMIN_PIN_HASH) {
+      lockErr.textContent = 'Code PIN incorrect.';
+      pinInput.select();
+      return;
+    }
+    unlock();
+  });
+
+  if (sessionStorage.getItem('cv_admin_unlocked') === '1') {
+    unlock();
+  }
+
+  /* ==================== NAVIGATION TABS ==================== */
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+  }
+  document.querySelectorAll('.tab-btn').forEach((b) => {
+    b.addEventListener('click', () => switchTab(b.dataset.tab));
+  });
+
+  /* ==================== COORDONNÉES ==================== */
+  function fillContactsForm() {
+    const wrap = document.getElementById('contactsFields');
+    Object.keys(SD.DEFAULT_CONTACTS).forEach((k) => {
+      const inp = wrap.querySelector(`[name="${k}"]`);
+      if (inp) inp.value = data.contacts[k] || '';
+    });
+  }
+  function readContactsForm() {
+    const wrap = document.getElementById('contactsFields');
+    Object.keys(SD.DEFAULT_CONTACTS).forEach((k) => {
+      const inp = wrap.querySelector(`[name="${k}"]`);
+      if (inp) data.contacts[k] = inp.value.trim();
+    });
+  }
+  document.getElementById('btnSaveAll').addEventListener('click', () => {
+    readContactsForm();
+    persist('✓ Toutes vos modifications sont enregistrées !');
+  });
+
+  /* ==================== PASSAGES TV ==================== */
+  function renderTvList() {
+    const box = document.getElementById('tvList');
+    if (!data.tvPassages.length) {
+      box.innerHTML = `<div class="empty-msg">Aucun passage TV enregistré pour le moment.</div>`;
+      return;
+    }
+    box.innerHTML = data.tvPassages.map((t) => `
+      <div class="item-row">
+        <div class="item-main">
+          <strong>${esc(t.title)}</strong>
+          <span class="item-meta">${esc(t.media)}${t.date ? ` · ${esc(t.date)}` : ''}</span>
+          ${t.desc ? `<span class="item-desc">${esc(t.desc)}</span>` : ''}
+          ${t.url ? `<span class="item-meta"><a href="${esc(SD.sanitizeUrl(t.url))}" target="_blank" rel="noopener" style="color:var(--amber-bright)">Ouvrir le lien ↗</a></span>` : ''}
+        </div>
+        <div class="item-actions">
+          <button type="button" class="btn danger sm" data-del-tv="${esc(t.id)}">Supprimer</button>
+        </div>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-del-tv]').forEach((b) => {
+      b.addEventListener('click', () => {
+        data.tvPassages = data.tvPassages.filter((x) => x.id !== b.dataset.delTv);
+        persist('Passage TV supprimé');
+        renderTvList();
+      });
+    });
+  }
+  document.getElementById('tvForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    data.tvPassages.unshift({
+      id: SD.uid('tv'),
+      title: String(fd.get('title') || '').trim(),
+      media: String(fd.get('media') || '').trim(),
+      date: String(fd.get('date') || '').trim(),
+      url: SD.sanitizeUrl(fd.get('url')),
+      desc: String(fd.get('desc') || '').trim()
+    });
+    e.target.reset();
+    persist('✓ Passage TV ajouté !');
+    renderTvList();
+  });
+
+  /* ==================== GALERIES PHOTOS ==================== */
+  function initGallerySelects() {
+    const opts = Object.entries(SD.GALLERY_CATEGORIES)
+      .map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`)
+      .join('');
+    const catSel = document.getElementById('galleryCategorySelect');
+    const fltSel = document.getElementById('galleryFilterSelect');
+    catSel.innerHTML = opts;
+    fltSel.innerHTML = opts;
+    catSel.value = activeGalleryFilter;
+    fltSel.value = activeGalleryFilter;
+    fltSel.addEventListener('change', () => {
+      activeGalleryFilter = fltSel.value;
+      renderGalleryList();
+    });
+  }
+
+  document.getElementById('galleryFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    const wrap = document.getElementById('uploadPreviewWrap');
+    const img = document.getElementById('uploadPreviewImg');
+    const info = document.getElementById('uploadPreviewInfo');
+    pendingImageDataUrl = '';
+    if (!file) { wrap.classList.add('hidden'); return; }
+    try {
+      info.textContent = 'Compression en cours…';
+      wrap.classList.remove('hidden');
+      const dataUrl = await SD.compressImageFile(file, 960, 0.78);
+      pendingImageDataUrl = dataUrl;
+      img.src = dataUrl;
+      const kb = Math.round((dataUrl.length * 0.75) / 1024);
+      info.textContent = `Prête ! Taille optimisée : ~${kb} Ko`;
+    } catch (err) {
+      wrap.classList.add('hidden');
+      showToast(`⚠ ${err.message}`);
+    }
+  });
+
+  function renderGalleryList() {
+    const list = data.galleries[activeGalleryFilter] || [];
+    const catInfo = SD.GALLERY_CATEGORIES[activeGalleryFilter];
+    document.getElementById('galleryListTitle').textContent = `${catInfo ? catInfo.label : ''} (${list.length})`;
+    const grid = document.getElementById('galleryAdminGrid');
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1">Aucune photo dans cette galerie. Ajoutez-en ci-dessus !</div>`;
+      return;
+    }
+    grid.innerHTML = list.map((p) => `
+      <div class="g-card">
+        <img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy" />
+        <div class="g-card-body">
+          <strong>${esc(p.title)}</strong>
+          ${p.date ? `<small>${esc(p.date)}</small>` : ''}
+          ${p.caption ? `<small>${esc(p.caption)}</small>` : ''}
+          <button type="button" class="btn danger sm" data-del-photo="${esc(p.id)}">Supprimer</button>
+        </div>
+      </div>
+    `).join('');
+    grid.querySelectorAll('[data-del-photo]').forEach((b) => {
+      b.addEventListener('click', () => {
+        data.galleries[activeGalleryFilter] = (data.galleries[activeGalleryFilter] || []).filter((x) => x.id !== b.dataset.delPhoto);
+        persist('Photo supprimée');
+        renderGalleryList();
+      });
+    });
+  }
+
+  document.getElementById('galleryForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const cat = String(fd.get('category') || 'moon');
+    const url = SD.sanitizeUrl(fd.get('url'));
+    const src = pendingImageDataUrl || url;
+    if (!src) {
+      showToast('⚠ Importez une photo ou collez une URL d’image.');
+      return;
+    }
+    if (!Array.isArray(data.galleries[cat])) data.galleries[cat] = [];
+    data.galleries[cat].unshift({
+      id: SD.uid('ph'),
+      title: String(fd.get('title') || 'Photo').trim(),
+      caption: String(fd.get('caption') || '').trim(),
+      date: String(fd.get('date') || '').trim(),
+      src
+    });
+    activeGalleryFilter = cat;
+    document.getElementById('galleryFilterSelect').value = cat;
+    const saved = persist('✓ Photo ajoutée à la galerie !');
+    if (saved) {
+      e.target.reset();
+      document.getElementById('galleryCategorySelect').value = cat;
+      pendingImageDataUrl = '';
+      document.getElementById('uploadPreviewWrap').classList.add('hidden');
+      renderGalleryList();
+    } else {
+      data.galleries[cat].shift();
+    }
+  });
+
+  /* ==================== SKILLS ==================== */
+  const skillRange = document.getElementById('skillLevelRange');
+  const skillVal = document.getElementById('skillLevelVal');
+  skillRange.addEventListener('input', () => { skillVal.textContent = `${skillRange.value}%`; });
+
+  function renderSkillsList() {
+    const box = document.getElementById('skillsList');
+    if (!data.skills.length) {
+      box.innerHTML = `<div class="empty-msg">Aucune compétence ajoutée.</div>`;
+      return;
+    }
+    box.innerHTML = data.skills.map((s) => `
+      <div class="item-row">
+        <div class="item-main">
+          <strong>${esc(s.name)}</strong>
+          <span class="item-meta">${esc(s.category)} · ${Number(s.level) || 80}%</span>
+          <div class="item-bar"><span style="width:${Math.max(10, Math.min(100, Number(s.level) || 80))}%"></span></div>
+        </div>
+        <div class="item-actions">
+          <button type="button" class="btn danger sm" data-del-skill="${esc(s.id)}">Supprimer</button>
+        </div>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-del-skill]').forEach((b) => {
+      b.addEventListener('click', () => {
+        data.skills = data.skills.filter((x) => x.id !== b.dataset.delSkill);
+        persist('Compétence supprimée');
+        renderSkillsList();
+      });
+    });
+  }
+  document.getElementById('skillForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    data.skills.unshift({
+      id: SD.uid('sk'),
+      name: String(fd.get('name') || '').trim(),
+      category: String(fd.get('category') || 'Technique'),
+      level: Number(fd.get('level') || 85)
+    });
+    e.target.reset();
+    skillRange.value = 85;
+    skillVal.textContent = '85%';
+    persist('✓ Compétence ajoutée !');
+    renderSkillsList();
+  });
+
+  /* ==================== LANGUES ==================== */
+  function renderLangsList() {
+    const box = document.getElementById('langsList');
+    if (!data.languages.length) {
+      box.innerHTML = `<div class="empty-msg">Aucune langue enregistrée.</div>`;
+      return;
+    }
+    box.innerHTML = data.languages.map((l) => `
+      <div class="item-row">
+        <div class="item-main">
+          <strong>${esc(l.name)}</strong>
+          <span class="item-meta">${esc(l.level)}</span>
+        </div>
+        <div class="item-actions">
+          <button type="button" class="btn danger sm" data-del-lang="${esc(l.id)}">Supprimer</button>
+        </div>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-del-lang]').forEach((b) => {
+      b.addEventListener('click', () => {
+        data.languages = data.languages.filter((x) => x.id !== b.dataset.delLang);
+        persist('Langue supprimée');
+        renderLangsList();
+      });
+    });
+  }
+  document.getElementById('langForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    data.languages.push({
+      id: SD.uid('lg'),
+      name: String(fd.get('name') || '').trim(),
+      level: String(fd.get('level') || '').trim()
+    });
+    e.target.reset();
+    persist('✓ Langue ajoutée !');
+    renderLangsList();
+  });
+
+  /* ==================== AUTRES ==================== */
+  function renderExtrasList() {
+    const box = document.getElementById('extrasList');
+    if (!data.extras.length) {
+      box.innerHTML = `<div class="empty-msg">Aucun élément supplémentaire pour le moment.</div>`;
+      return;
+    }
+    box.innerHTML = data.extras.map((ex) => `
+      <div class="item-row">
+        <div class="item-main">
+          <strong>${esc(ex.title)}</strong>
+          ${ex.sub ? `<span class="item-meta">${esc(ex.sub)}</span>` : ''}
+          ${ex.desc ? `<span class="item-desc">${esc(ex.desc)}</span>` : ''}
+          ${ex.url ? `<span class="item-meta"><a href="${esc(SD.sanitizeUrl(ex.url))}" target="_blank" rel="noopener" style="color:var(--amber-bright)">Ouvrir ↗</a></span>` : ''}
+        </div>
+        <div class="item-actions">
+          <button type="button" class="btn danger sm" data-del-extra="${esc(ex.id)}">Supprimer</button>
+        </div>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-del-extra]').forEach((b) => {
+      b.addEventListener('click', () => {
+        data.extras = data.extras.filter((x) => x.id !== b.dataset.delExtra);
+        persist('Élément supprimé');
+        renderExtrasList();
+      });
+    });
+  }
+  document.getElementById('extraForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    data.extras.unshift({
+      id: SD.uid('ex'),
+      title: String(fd.get('title') || '').trim(),
+      sub: String(fd.get('sub') || '').trim(),
+      desc: String(fd.get('desc') || '').trim(),
+      url: SD.sanitizeUrl(fd.get('url'))
+    });
+    e.target.reset();
+    persist('✓ Élément ajouté !');
+    renderExtrasList();
+  });
+
+  /* ==================== SYNC / EXPORT / IMPORT ==================== */
+  document.getElementById('btnCopyFullConfig').addEventListener('click', () => {
+    readContactsForm();
+    persist();
+    copyText(`const DEFAULT_SITE_DATA = ${JSON.stringify(data, null, 2)};`, '✓ Configuration GitHub copiée !');
+  });
+
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    readContactsForm();
+    persist();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'chikhi-ramzi-cv-config.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('✓ Sauvegarde JSON téléchargée !');
+  });
+
+  document.getElementById('importJsonInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        data = SD.normalizeSiteData(parsed);
+        persist('✓ Sauvegarde importée !');
+        renderAll();
+      } catch (_) {
+        showToast('⚠ Fichier JSON invalide.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('btnResetAll').addEventListener('click', () => {
+    if (!window.confirm('Réinitialiser toutes les données locales aux valeurs par défaut ?')) return;
+    data = SD.resetSiteData();
+    updateStorageUI();
+    updateConfigPreview();
+    renderAll();
+    showToast('Données réinitialisées');
+  });
+
+  function renderAll() {
+    fillContactsForm();
+    renderTvList();
+    renderGalleryList();
+    renderSkillsList();
+    renderLangsList();
+    renderExtrasList();
+    updateStorageUI();
+    updateConfigPreview();
+  }
+
+  initGallerySelects();
+})();
