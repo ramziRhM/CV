@@ -495,6 +495,7 @@
 
   let headReady = false, headMissing = false, bureauReady = false, porteReady = false;
   const pendingTime = new WeakMap();
+  const lastSeekAt = new WeakMap();
 
   function primeVideo(v) {
     if (!v) return;
@@ -503,6 +504,23 @@
       try { v.currentTime = 0.001; } catch (_) {}
     }
   }
+
+  // Débloque et garde chaud le décodeur vidéo matériel sur iOS Safari / Android Chrome dès le 1er contact
+  function warmMobileDecoders() {
+    [videoBureau, videoPorte].forEach((v) => {
+      if (!v) return;
+      try {
+        const pr = v.play();
+        if (pr && typeof pr.then === 'function') {
+          pr.then(() => { try { v.pause(); } catch (_) {} }).catch(() => {});
+        } else {
+          v.pause();
+        }
+      } catch (_) {}
+    });
+  }
+  window.addEventListener('touchstart', warmMobileDecoders, { once: true, passive: true });
+  window.addEventListener('pointerdown', warmMobileDecoders, { once: true, passive: true });
   function updateLoaderState() {
     let pct = 15;
     if (bureauReady) pct += 45;
@@ -548,14 +566,16 @@
   setupVideo(videoBureau, () => { bureauReady = true; });
   setupVideo(videoPorte, () => { porteReady = true; });
 
-  // Charge la vidéo All-Intra (-g 1, zéro B-frames) en 1280×720 netteté max pour PC & plein-écran mobile
-  function attachVideoSources(video, desktopMp4, fallbackWebm) {
+  // Charge la vidéo All-Intra (-g 1, zéro B-frames) : 960×540 Baseline ultra-fluide sur téléphone, 1280×720 High sur PC
+  const isInitialMobile = window.innerWidth <= 820;
+  function attachVideoSources(video, desktopMp4, mobileMp4, fallbackWebm) {
     if (!video) return;
-    video.innerHTML = `<source src="${desktopMp4}" type="video/mp4" /><source src="${fallbackWebm}" type="video/webm" />`;
+    const primary = isInitialMobile ? mobileMp4 : desktopMp4;
+    video.innerHTML = `<source src="${primary}" type="video/mp4" /><source src="${fallbackWebm}" type="video/webm" />`;
     try { video.load(); video.pause(); } catch (_) {}
   }
-  attachVideoSources(videoBureau, './assets/gestes-bureau.mp4', './assets/gestes-bureau.webm');
-  attachVideoSources(videoPorte, './assets/gestes-portemanteau.mp4', './assets/gestes-portemanteau.webm');
+  attachVideoSources(videoBureau, './assets/gestes-bureau.mp4', './assets/gestes-bureau-mobile.mp4', './assets/gestes-bureau.webm');
+  attachVideoSources(videoPorte, './assets/gestes-portemanteau.mp4', './assets/gestes-portemanteau-mobile.mp4', './assets/gestes-portemanteau.webm');
 
   setTimeout(() => {
     [[videoBureau, './assets/gestes-bureau.webm'], [videoPorte, './assets/gestes-portemanteau.webm']].forEach(([v, webm]) => {
@@ -564,15 +584,31 @@
         try { v.load(); v.pause(); } catch (_) {}
       }
     });
-  }, 2200);
+  }, 2400);
 
   function setVideoTime(video, isReady, targetSec) {
     if (!video || !isReady || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    const isMob = window.innerWidth <= 820;
     const clamped = Math.max(0, Math.min(video.duration - 0.01, targetSec));
-    const minStep = window.innerWidth <= 820 ? 0.032 : 0.012;
+    // Sur mobile : calé sur 24 fps exacts (0.042s) pour ne jamais saturer le décodeur matériel
+    const minStep = isMob ? 0.042 : 0.012;
     if (Math.abs(video.currentTime - clamped) < minStep) return;
-    if (video.seeking) { pendingTime.set(video, clamped); return; }
-    try { video.currentTime = clamped; } catch (_) {}
+    const nowMs = performance.now();
+    const prevSeek = lastSeekAt.get(video) || 0;
+    // Watchdog anti-blocage : si seeking reste bloqué > 180ms sur iOS/Android, on force la reprise
+    if (video.seeking && (nowMs - prevSeek) < 180) {
+      pendingTime.set(video, clamped);
+      return;
+    }
+    lastSeekAt.set(video, nowMs);
+    pendingTime.delete(video);
+    try {
+      if (typeof video.fastSeek === 'function' && isMob && Math.abs(video.currentTime - clamped) > 0.35) {
+        video.fastSeek(clamped);
+      } else {
+        video.currentTime = clamped;
+      }
+    } catch (_) {}
   }
 
   /* DOM UI */
@@ -1068,13 +1104,18 @@
     showToast('Coordonnées réinitialisées');
   });
 
-  // Rafraîchit automatiquement si modifié dans un autre onglet (admin.html)
+  // Rafraîchit automatiquement si modifié dans un autre onglet (admin.html) ou retour arrière mobile (bfcache)
   window.addEventListener('storage', (e) => {
     if (e.key === SD.STORAGE_KEY) {
       siteData = SD.loadSiteData();
       contacts = siteData.contacts;
       renderHoloContacts();
     }
+  });
+  window.addEventListener('pageshow', () => {
+    siteData = SD.loadSiteData();
+    contacts = siteData.contacts;
+    renderHoloContacts();
   });
 
   document.addEventListener('click', (e) => {
@@ -1163,7 +1204,8 @@
     } else if (p < T.HALF) {
       videoHead.style.opacity = '0'; videoBureau.style.opacity = '1'; videoPorte.style.opacity = '0';
       setVideoTime(videoBureau, bureauReady, clamp01(p / T.HALF) * (videoBureau.duration || 10));
-      if (porteReady && videoPorte.currentTime > 0.05) setVideoTime(videoPorte, porteReady, 0);
+      // Sur mobile : ne jamais décoder la vidéo inactive en parallèle (évite les blocages !)
+      if (!isMobile && porteReady && videoPorte.currentTime > 0.05) setVideoTime(videoPorte, porteReady, 0);
       if (bureauReady) {
         if (lastBureauTime < 6.45 && videoBureau.currentTime >= 6.45 && flashCooldown <= 0) {
           triggerShutterFlash(); flashCooldown = 1.6;
@@ -1173,7 +1215,7 @@
     } else {
       videoHead.style.opacity = '0'; videoBureau.style.opacity = '0'; videoPorte.style.opacity = '1';
       setVideoTime(videoPorte, porteReady, clamp01((p - T.HALF) / T.HALF) * (videoPorte.duration || 10));
-      if (bureauReady && videoBureau.duration && Math.abs(videoBureau.currentTime - videoBureau.duration) > 0.15) {
+      if (!isMobile && bureauReady && videoBureau.duration && Math.abs(videoBureau.currentTime - videoBureau.duration) > 0.15) {
         setVideoTime(videoBureau, bureauReady, videoBureau.duration - 0.02);
       }
     }

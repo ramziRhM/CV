@@ -192,16 +192,26 @@
   });
 
   /* ==================== GALERIES PHOTOS ==================== */
-  function initGallerySelects() {
-    const opts = Object.entries(SD.GALLERY_CATEGORIES)
-      .map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`)
-      .join('');
+  function refreshGallerySelectCounts() {
     const catSel = document.getElementById('galleryCategorySelect');
     const fltSel = document.getElementById('galleryFilterSelect');
+    const prevCat = catSel.value || activeGalleryFilter;
+    const prevFlt = fltSel.value || activeGalleryFilter;
+    const opts = Object.entries(SD.GALLERY_CATEGORIES)
+      .map(([k, v]) => {
+        const cnt = (data.galleries[k] || []).length;
+        return `<option value="${k}">${esc(v.label)}${cnt ? ` (${cnt})` : ''}</option>`;
+      })
+      .join('');
     catSel.innerHTML = opts;
     fltSel.innerHTML = opts;
-    catSel.value = activeGalleryFilter;
-    fltSel.value = activeGalleryFilter;
+    catSel.value = SD.GALLERY_CATEGORIES[prevCat] ? prevCat : 'tv';
+    fltSel.value = SD.GALLERY_CATEGORIES[prevFlt] ? prevFlt : 'tv';
+  }
+
+  function initGallerySelects() {
+    refreshGallerySelectCounts();
+    const fltSel = document.getElementById('galleryFilterSelect');
     fltSel.addEventListener('change', () => {
       activeGalleryFilter = fltSel.value;
       renderGalleryList();
@@ -233,14 +243,19 @@
   });
 
   function renderGalleryList() {
+    refreshGallerySelectCounts();
+    const totalAll = Object.keys(SD.GALLERY_CATEGORIES).reduce((acc, k) => acc + ((data.galleries[k] || []).length), 0);
     const list = data.galleries[activeGalleryFilter] || [];
     const catInfo = SD.GALLERY_CATEGORIES[activeGalleryFilter];
-    document.getElementById('galleryListTitle').textContent = `${catInfo ? catInfo.label : ''} (${list.length})`;
+    document.getElementById('galleryListTitle').textContent = `${catInfo ? catInfo.label : ''} (${list.length}) — Total : ${totalAll}`;
     const grid = document.getElementById('galleryAdminGrid');
     if (!list.length) {
-      grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1">Aucune photo dans cette galerie. Ajoutez-en ci-dessus !</div>`;
+      grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1">Aucune photo dans « ${esc(catInfo ? catInfo.label : '')} ». ${totalAll ? 'Vérifiez les autres catégories dans le menu ci-dessus.' : 'Ajoutez-en ci-dessus !'}</div>`;
       return;
     }
+    const moveOpts = Object.entries(SD.GALLERY_CATEGORIES)
+      .map(([k, v]) => `<option value="${k}"${k === activeGalleryFilter ? ' selected' : ''}>${esc(v.short)}</option>`)
+      .join('');
     grid.innerHTML = list.map((p) => `
       <div class="g-card">
         <img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy" />
@@ -248,10 +263,25 @@
           <strong>${esc(p.title)}</strong>
           ${p.date ? `<small>${esc(p.date)}</small>` : ''}
           ${p.caption ? `<small>${esc(p.caption)}</small>` : ''}
+          <select class="compact-select" style="margin-top:6px;min-width:0;width:100%;padding:5px 8px;font-size:0.66rem" data-move-photo="${esc(p.id)}" aria-label="Déplacer vers une autre catégorie">${moveOpts}</select>
           <button type="button" class="btn danger sm" data-del-photo="${esc(p.id)}">Supprimer</button>
         </div>
       </div>
     `).join('');
+    grid.querySelectorAll('[data-move-photo]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const dest = sel.value;
+        if (!dest || dest === activeGalleryFilter) return;
+        const idx = (data.galleries[activeGalleryFilter] || []).findIndex((x) => x.id === sel.dataset.movePhoto);
+        if (idx === -1) return;
+        const [item] = data.galleries[activeGalleryFilter].splice(idx, 1);
+        if (!Array.isArray(data.galleries[dest])) data.galleries[dest] = [];
+        data.galleries[dest].unshift(item);
+        activeGalleryFilter = dest;
+        persist(`✓ Déplacée vers « ${SD.GALLERY_CATEGORIES[dest].label} » !`);
+        renderGalleryList();
+      });
+    });
     grid.querySelectorAll('[data-del-photo]').forEach((b) => {
       b.addEventListener('click', () => {
         data.galleries[activeGalleryFilter] = (data.galleries[activeGalleryFilter] || []).filter((x) => x.id !== b.dataset.delPhoto);
@@ -280,14 +310,16 @@
       src
     });
     activeGalleryFilter = cat;
-    document.getElementById('galleryFilterSelect').value = cat;
-    const saved = persist('✓ Photo ajoutée à la galerie !');
+    const catLabel = SD.GALLERY_CATEGORIES[cat] ? SD.GALLERY_CATEGORIES[cat].label : cat;
+    const saved = persist(`✓ Ajoutée dans « ${catLabel} » (ce navigateur uniquement)`);
     if (saved) {
       e.target.reset();
-      document.getElementById('galleryCategorySelect').value = cat;
       pendingImageDataUrl = '';
       document.getElementById('uploadPreviewWrap').classList.add('hidden');
       renderGalleryList();
+      document.getElementById('galleryCategorySelect').value = cat;
+      const gGrid = document.getElementById('galleryAdminGrid');
+      if (gGrid && gGrid.scrollIntoView) gGrid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else {
       data.galleries[cat].shift();
     }
