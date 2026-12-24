@@ -1,7 +1,7 @@
 /* ==========================================================================
-   CHIKHI Ramzi — v38 : Icônes 3D Or & Obsidienne en Orbite autour de chaque Objet
+   CHIKHI Ramzi — v39 : Icônes 3D Or & Obsidienne en Orbite autour de chaque Objet
    - Téléphone levé    : QR Code 3D + 12 contacts éparpillés autour du téléphone
-   - Canon 600D levé   : Caméra, Lune, Paysage, Studio, Trophée gravitent autour
+   - Canon 600D levé   : Lune, Paysage, Studio, Trophée gravitent autour
    - Casquette mil.    : Casquette militaire 3D gravite autour
    - Combinaison bleue : Moteur, Armoire élec., Usine, Oscilloscope, Diplôme
    - Blouse blanche    : Soroban, Robotique, Astronomie, Trophée
@@ -37,28 +37,30 @@
     press3: 'https://lwastj15.vercel.app/'
   };
 
-  /* Toutes les icônes 3D or & obsidienne en orbite autour de l'objet correspondant dans la vidéo */
+  /* Toutes les icônes 3D or & obsidienne BIEN ÉPARPILLÉES autour de chaque objet tenu */
   const ORBIT_ICONS = [
     /* -------- 1. TÉLÉPHONE LEVÉ (video-bureau 1.15s -> 3.35s) -------- */
     {
       id: 'orb-phone-qr',
       video: 'bureau',
       tStart: 1.15, tPeakIn: 1.60, tPeakOut: 2.95, tEnd: 3.35,
+      fixedSlot: [0.36, 0.78],
       anchor: [0.64, 0.37],
-      angle: -108, rx: 0.14, ry: 0.24, speed: 0.22, size: 108,
+      speed: 0.22, size: 98,
       img: 'assets/icons/contacts-qr.webp',
       label: 'Enregistrer Contact',
       sub: 'Télécharger .vcf',
       action: 'vcard'
     },
 
-    /* -------- 2. APPAREIL PHOTO CANON 600D (video-bureau 4.9s -> 8.3s) -------- */
+    /* -------- 2. APPAREIL PHOTO CANON 600D (video-bureau 4.95s -> 8.25s) -------- */
     {
       id: 'orb-photo-cam',
       video: 'bureau',
       tStart: 4.95, tPeakIn: 5.55, tPeakOut: 7.65, tEnd: 8.25,
+      fixedSlot: [0.13, 0.24],
       anchor: [0.43, 0.43],
-      angle: -145, rx: 0.19, ry: 0.25, speed: 0.16, size: 112,
+      speed: 0.16, size: 102,
       img: 'assets/icons/photo-camera.webp',
       label: 'Canon 600D',
       sub: '@art__stronomie ↗',
@@ -68,8 +70,9 @@
       id: 'orb-photo-moon',
       video: 'bureau',
       tStart: 5.05, tPeakIn: 5.65, tPeakOut: 7.65, tEnd: 8.25,
+      fixedSlot: [0.78, 0.24],
       anchor: [0.43, 0.43],
-      angle: -40, rx: 0.23, ry: 0.28, speed: 0.16, size: 110,
+      speed: 0.16, size: 102,
       img: 'assets/icons/astro-moon.webp',
       label: 'Photos de Lune',
       sub: '@art__stronomie ↗',
@@ -79,8 +82,9 @@
       id: 'orb-photo-land',
       video: 'bureau',
       tStart: 5.10, tPeakIn: 5.70, tPeakOut: 7.65, tEnd: 8.25,
+      fixedSlot: [0.10, 0.56],
       anchor: [0.43, 0.43],
-      angle: 170, rx: 0.20, ry: 0.24, speed: 0.16, size: 102,
+      speed: 0.16, size: 94,
       img: 'assets/icons/photo-landscape.webp',
       label: 'Belles prises',
       sub: 'Paysages & Nuits',
@@ -101,8 +105,9 @@
       id: 'orb-photo-studio',
       video: 'bureau',
       tStart: 5.15, tPeakIn: 5.75, tPeakOut: 7.65, tEnd: 8.25,
+      fixedSlot: [0.24, 0.80],
       anchor: [0.43, 0.43],
-      angle: 120, rx: 0.19, ry: 0.25, speed: 0.16, size: 96,
+      speed: 0.16, size: 92,
       img: 'assets/icons/photo-studio.webp',
       label: 'Studio & Portrait',
       sub: 'Prise de vue',
@@ -123,8 +128,9 @@
       id: 'orb-photo-trophy',
       video: 'bureau',
       tStart: 5.20, tPeakIn: 5.80, tPeakOut: 7.65, tEnd: 8.25,
+      fixedSlot: [0.87, 0.58],
       anchor: [0.43, 0.43],
-      angle: 28, rx: 0.21, ry: 0.24, speed: 0.16, size: 102,
+      speed: 0.16, size: 96,
       img: 'assets/icons/award-trophy.webp',
       label: '3ème Prix 2024',
       sub: 'El Moudjahid 2022',
@@ -145,13 +151,14 @@
       }
     },
 
-    /* -------- 3. CASQUETTE MILITAIRE (video-portemanteau 0.55s -> 2.75s) -------- */
+    /* -------- 3. CASQUETTE MILITAIRE (video-portemanteau 0.55s -> 2.80s) -------- */
     {
       id: 'orb-mil-cap',
       video: 'porte',
       tStart: 0.55, tPeakIn: 1.05, tPeakOut: 2.35, tEnd: 2.80,
+      fixedSlot: [0.16, 0.36],
       anchor: [0.58, 0.34],
-      angle: -165, rx: 0.17, ry: 0.20, speed: 0.18, size: 122,
+      speed: 0.18, size: 118,
       img: 'assets/icons/military-cap.webp',
       label: 'Expérience Militaire',
       sub: 'Discipline & Rigueur',
@@ -168,13 +175,14 @@
       }
     },
 
-    /* -------- 4. COMBINAISON BLEUE D'ÉLECTROMÉCANICIEN (video-portemanteau 2.95s -> 5.20s) -------- */
+    /* -------- 4. COMBINAISON BLEUE D'ÉLECTROMÉCANICIEN (video-portemanteau 2.95s -> 5.25s) -------- */
     {
       id: 'orb-el-motor',
       video: 'porte',
       tStart: 2.95, tPeakIn: 3.40, tPeakOut: 4.80, tEnd: 5.25,
+      fixedSlot: [0.13, 0.24],
       anchor: [0.64, 0.50],
-      angle: -155, rx: 0.21, ry: 0.25, speed: 0.15, size: 108,
+      speed: 0.15, size: 98,
       img: 'assets/icons/electro-motor.webp',
       label: 'Master 2 UMMTO',
       sub: 'Maintenance industrielle',
@@ -195,8 +203,9 @@
       id: 'orb-el-cabinet',
       video: 'porte',
       tStart: 3.00, tPeakIn: 3.45, tPeakOut: 4.80, tEnd: 5.25,
+      fixedSlot: [0.89, 0.30],
       anchor: [0.64, 0.50],
-      angle: -30, rx: 0.20, ry: 0.25, speed: 0.15, size: 106,
+      speed: 0.15, size: 98,
       img: 'assets/icons/electro-cabinet.webp',
       label: 'Stage SEAAL',
       sub: 'Armoires & Automates',
@@ -217,8 +226,9 @@
       id: 'orb-el-factory',
       video: 'porte',
       tStart: 3.05, tPeakIn: 3.50, tPeakOut: 4.80, tEnd: 5.25,
+      fixedSlot: [0.11, 0.57],
       anchor: [0.64, 0.50],
-      angle: 170, rx: 0.22, ry: 0.25, speed: 0.15, size: 102,
+      speed: 0.15, size: 96,
       img: 'assets/icons/electro-factory.webp',
       label: 'Maintenance',
       sub: 'Fiabilité & Terrain',
@@ -238,8 +248,9 @@
       id: 'orb-el-oscillo',
       video: 'porte',
       tStart: 3.10, tPeakIn: 3.55, tPeakOut: 4.80, tEnd: 5.25,
+      fixedSlot: [0.27, 0.80],
       anchor: [0.64, 0.50],
-      angle: 118, rx: 0.21, ry: 0.26, speed: 0.15, size: 100,
+      speed: 0.15, size: 94,
       img: 'assets/icons/skills-oscillo.webp',
       label: 'CAO & Arduino',
       sub: 'SolidWorks · Élec.',
@@ -260,8 +271,9 @@
       id: 'orb-el-diploma',
       video: 'porte',
       tStart: 3.15, tPeakIn: 3.60, tPeakOut: 4.80, tEnd: 5.25,
+      fixedSlot: [0.89, 0.70],
       anchor: [0.64, 0.50],
-      angle: 35, rx: 0.20, ry: 0.25, speed: 0.15, size: 100,
+      speed: 0.15, size: 94,
       img: 'assets/icons/edu-diploma.webp',
       label: 'Licence & Bac',
       sub: 'UMMTO · 2018–2022',
@@ -282,8 +294,9 @@
       id: 'orb-tr-soroban',
       video: 'porte',
       tStart: 5.55, tPeakIn: 6.05, tPeakOut: 8.15, tEnd: 8.65,
+      fixedSlot: [0.13, 0.26],
       anchor: [0.71, 0.49],
-      angle: -158, rx: 0.22, ry: 0.25, speed: 0.15, size: 112,
+      speed: 0.15, size: 102,
       img: 'assets/icons/trainer-soroban.webp',
       label: 'Soroban',
       sub: 'Formateur & Rubik’s',
@@ -304,8 +317,9 @@
       id: 'orb-tr-robotics',
       video: 'porte',
       tStart: 5.65, tPeakIn: 6.15, tPeakOut: 8.15, tEnd: 8.65,
+      fixedSlot: [0.13, 0.65],
       anchor: [0.71, 0.49],
-      angle: 170, rx: 0.23, ry: 0.25, speed: 0.15, size: 110,
+      speed: 0.15, size: 100,
       img: 'assets/icons/trainer-robotics.webp',
       label: 'Robotique & Scratch',
       sub: 'LWASTJ · 48 Formateurs',
@@ -325,8 +339,9 @@
       id: 'orb-tr-astro',
       video: 'porte',
       tStart: 5.75, tPeakIn: 6.25, tPeakOut: 8.15, tEnd: 8.65,
+      fixedSlot: [0.90, 0.34],
       anchor: [0.71, 0.49],
-      angle: 118, rx: 0.20, ry: 0.26, speed: 0.15, size: 108,
+      speed: 0.15, size: 98,
       img: 'assets/icons/trainer-astro.webp',
       label: 'Astronomie & Clubs',
       sub: 'LWASTJ · GeekTronic',
@@ -348,8 +363,9 @@
       id: 'orb-tr-award',
       video: 'porte',
       tStart: 5.80, tPeakIn: 6.30, tPeakOut: 8.15, tEnd: 8.65,
+      fixedSlot: [0.89, 0.72],
       anchor: [0.71, 0.49],
-      angle: -70, rx: 0.18, ry: 0.24, speed: 0.15, size: 96,
+      speed: 0.15, size: 92,
       img: 'assets/icons/award-trophy.webp',
       label: '3ème Prix 2024',
       sub: 'El Moudjahid 2022',
@@ -527,9 +543,6 @@
   /* DOM UI */
   const heroOverlay = document.getElementById('heroOverlay');
   const heroInner = heroOverlay.querySelector('.hero-inner');
-  const moonPortal = document.getElementById('moonPortal');
-  const cameraHotspot = document.getElementById('cameraHotspot');
-  const shutterFlash = document.getElementById('shutterFlash');
   const orbitSpace = document.getElementById('orbitSpace');
   const holoContainer = document.getElementById('holoContacts');
   const phaseLabel = document.getElementById('phaseLabel');
@@ -537,7 +550,6 @@
   const scrollMeterFill = document.getElementById('scrollMeterFill');
   const closingCard = document.getElementById('closingCard');
   const toastEl = document.getElementById('toast');
-  const brandName = document.getElementById('brandName');
   const detailBackdrop = document.getElementById('detailBackdrop');
   const editBackdrop = document.getElementById('editBackdrop');
   const contactsForm = document.getElementById('contactsForm');
@@ -577,13 +589,6 @@
   function esc(s) { return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function smoothstep(t) { const x = clamp01(t); return x * x * (3 - 2 * x); }
-
-  function triggerShutterFlash() {
-    if (!shutterFlash) return;
-    shutterFlash.classList.remove('fire');
-    void shutterFlash.offsetWidth;
-    shutterFlash.classList.add('fire');
-  }
 
   function videoPointToViewport(vx, vy) {
     const vw = window.innerWidth, vh = window.innerHeight;
@@ -656,23 +661,27 @@
       }
 
       const anchorPt = videoPointToViewport(cfg.anchor[0], cfg.anchor[1]);
-      // Vrai mouvement orbital lent et naturel autour de l'objet tenu !
-      const angleDeg = cfg.angle + Math.sin(timeSec * cfg.speed * 2.2 + idx) * 10;
-      const rad = (angleDeg * Math.PI) / 180;
-      const rx = isMobile ? Math.min(w * 0.34, 150) : Math.min(w * cfg.rx, 290);
-      const ry = isMobile ? Math.min(h * 0.22, 145) : Math.min(h * cfg.ry, 210);
-
-      let tx = anchorPt.px + Math.cos(rad) * rx;
-      let ty = anchorPt.py + Math.sin(rad) * ry;
-      if (isMobile) {
-        // Sur mobile, garde les icônes autour de la moitié basse dégagée du visage
-        ty = Math.max(h * 0.50, Math.min(h - 92, ty));
-        el.style.setProperty('--sz', '72px');
+      let tx, ty;
+      if (cfg.fixedSlot && !isMobile) {
+        tx = w * cfg.fixedSlot[0];
+        ty = h * cfg.fixedSlot[1];
+        el.style.setProperty('--sz', `${cfg.size || 100}px`);
       } else {
-        el.style.setProperty('--sz', `${cfg.size || 104}px`);
+        const angleDeg = (cfg.angle || idx * 65) + Math.sin(timeSec * (cfg.speed || 0.16) * 2.2 + idx) * 10;
+        const rad = (angleDeg * Math.PI) / 180;
+        const rx = isMobile ? Math.min(w * 0.36, 155) : Math.min(w * (cfg.rx || 0.28), 340);
+        const ry = isMobile ? Math.min(h * 0.24, 160) : Math.min(h * (cfg.ry || 0.30), 250);
+        tx = anchorPt.px + Math.cos(rad) * rx;
+        ty = anchorPt.py + Math.sin(rad) * ry;
+        if (isMobile) {
+          ty = Math.max(h * 0.52, Math.min(h - 92, ty));
+          el.style.setProperty('--sz', '68px');
+        } else {
+          el.style.setProperty('--sz', `${cfg.size || 100}px`);
+        }
       }
-      tx = Math.max(66, Math.min(w - 66, tx));
-      ty = Math.max(92, Math.min(h - 86, ty));
+      tx = Math.max(76, Math.min(w - 76, tx));
+      ty = Math.max(96, Math.min(h - 92, ty));
 
       const bobX = Math.sin(timeSec * 1.5 + idx * 1.2) * 5 * vis;
       const bobY = Math.cos(timeSec * 1.8 + idx * 0.9) * 6 * vis;
@@ -694,19 +703,20 @@
     const num1Digits = (contacts.phone || '').replace(/\D/g, '');
     const tel1 = (contacts.phone || '').replace(/[^\d+]/g, '');
     const tel2 = (contacts.phone2 || '').replace(/[^\d+]/g, '');
+    // Deux ailes larges et bien espacées (6 à gauche, 6 à droite) : zéro encombrement !
     return [
-      { key: 'instagram', label: 'Instagram', value: '@art__stronomie', href: contacts.instagram, color: 'linear-gradient(135deg,#f58529,#dd2a7b,#8134af)', angle: -52, r: 1.05 },
-      { key: 'linkedin',  label: 'LinkedIn',  value: 'ramzi-chikhi',    href: contacts.linkedin,  color: 'linear-gradient(135deg,#0A66C2,#004182)', angle: -22, r: 1.16 },
-      { key: 'whatsapp',  label: 'WhatsApp',  value: contacts.phone,    href: `https://wa.me/${num1Digits}`, color: 'linear-gradient(135deg,#25D366,#128C7E)', angle: 8, r: 1.08 },
-      { key: 'telegram',  label: 'Telegram',  value: contacts.phone,    href: `https://t.me/+${num1Digits}`, color: 'linear-gradient(135deg,#229ED9,#0088cc)', angle: 36, r: 1.16 },
-      { key: 'facebook',  label: 'Facebook',  value: 'Ramzi Chikhi',    href: contacts.facebook,  color: 'linear-gradient(135deg,#1877F2,#0d4ea6)', angle: 66, r: 1.06 },
-      { key: 'snapchat',  label: 'Snapchat',  value: 'Ramsey Rhm',      href: contacts.snapchat,  color: 'linear-gradient(135deg,#FFFC00,#e6c800); color:#1a1a1a', angle: 96, r: 1.04 },
-      { key: 'email',     label: 'Email',     value: contacts.email,    href: `mailto:${contacts.email}`, color: 'linear-gradient(135deg,#ea580c,#c2410c)', angle: 168, r: 1.38 },
-      { key: 'phone',     label: 'Tél 1',     value: contacts.phone,    href: `tel:${tel1}`,      color: 'linear-gradient(135deg,#16a34a,#059669)', angle: 192, r: 1.40 },
-      { key: 'phone',     label: 'Tél 2',     value: contacts.phone2,   href: `tel:${tel2}`,      color: 'linear-gradient(135deg,#0d9488,#0f766e)', angle: 215, r: 1.32 },
-      { key: 'press',     label: 'El Moudjahid', value: 'Article 2022', href: contacts.press1,    color: 'linear-gradient(135deg,#c6913d,#754d16)', angle: 146, r: 1.34 },
-      { key: 'website',   label: 'UMMTO',     value: 'ummto.dz',        href: contacts.press2,    color: 'linear-gradient(135deg,#475569,#1e293b)', angle: 126, r: 1.24 },
-      { key: 'press',     label: 'LWASTJ 15', value: 'lwastj15.vercel', href: contacts.press3,    color: 'linear-gradient(135deg,#0284c7,#1e3a8a)', angle: 235, r: 1.18 }
+      { key: 'email',     label: 'Email',        value: contacts.email,    href: `mailto:${contacts.email}`, color: 'linear-gradient(135deg,#ea580c,#c2410c)', sx: 0.14, sy: 0.18 },
+      { key: 'phone',     label: 'Tél 1',        value: contacts.phone,    href: `tel:${tel1}`,      color: 'linear-gradient(135deg,#16a34a,#059669)', sx: 0.11, sy: 0.31 },
+      { key: 'phone',     label: 'Tél 2',        value: contacts.phone2,   href: `tel:${tel2}`,      color: 'linear-gradient(135deg,#0d9488,#0f766e)', sx: 0.15, sy: 0.44 },
+      { key: 'press',     label: 'El Moudjahid', value: 'Article 2022',    href: contacts.press1,    color: 'linear-gradient(135deg,#c6913d,#754d16)', sx: 0.11, sy: 0.57 },
+      { key: 'website',   label: 'UMMTO',        value: 'ummto.dz',        href: contacts.press2,    color: 'linear-gradient(135deg,#475569,#1e293b)', sx: 0.16, sy: 0.70 },
+      { key: 'press',     label: 'LWASTJ 15',    value: 'lwastj15.vercel', href: contacts.press3,    color: 'linear-gradient(135deg,#0284c7,#1e3a8a)', sx: 0.12, sy: 0.83 },
+      { key: 'instagram', label: 'Instagram',    value: '@art__stronomie', href: contacts.instagram, color: 'linear-gradient(135deg,#f58529,#dd2a7b,#8134af)', sx: 0.86, sy: 0.18 },
+      { key: 'linkedin',  label: 'LinkedIn',     value: 'ramzi-chikhi',    href: contacts.linkedin,  color: 'linear-gradient(135deg,#0A66C2,#004182)', sx: 0.89, sy: 0.31 },
+      { key: 'whatsapp',  label: 'WhatsApp',     value: contacts.phone,    href: `https://wa.me/${num1Digits}`, color: 'linear-gradient(135deg,#25D366,#128C7E)', sx: 0.85, sy: 0.44 },
+      { key: 'telegram',  label: 'Telegram',     value: contacts.phone,    href: `https://t.me/+${num1Digits}`, color: 'linear-gradient(135deg,#229ED9,#0088cc)', sx: 0.89, sy: 0.57 },
+      { key: 'facebook',  label: 'Facebook',     value: 'Ramzi Chikhi',    href: contacts.facebook,  color: 'linear-gradient(135deg,#1877F2,#0d4ea6)', sx: 0.84, sy: 0.70 },
+      { key: 'snapchat',  label: 'Snapchat',     value: 'Ramsey Rhm',      href: contacts.snapchat,  color: 'linear-gradient(135deg,#FFFC00,#e6c800); color:#1a1a1a', sx: 0.88, sy: 0.83 }
     ].filter((c) => c.value && c.href && c.href.trim().length > 0);
   }
 
@@ -755,9 +765,6 @@
   if (btnDownloadQr) btnDownloadQr.addEventListener('click', downloadQRPng);
 
   function renderHoloContacts() {
-    if (brandName) brandName.textContent = contacts.fullName || 'CHIKHI Ramzi';
-    if (cameraHotspot) cameraHotspot.href = contacts.gallery || contacts.instagram || 'https://www.instagram.com/art__stronomie/';
-    if (moonPortal) moonPortal.href = contacts.instagram || 'https://www.instagram.com/art__stronomie/';
     orbitNodes.forEach((n) => {
       if (n.cfg.hrefKey) n.el.href = contacts[n.cfg.hrefKey] || 'https://www.instagram.com/art__stronomie/';
     });
@@ -803,9 +810,8 @@
         tx = w * (0.19 + col * 0.31);
         ty = h - 78 - (3 - row) * 44;
       } else {
-        const rad = (item.angle * Math.PI) / 180;
-        tx = Math.max(96, Math.min(w - 96, phone.px + Math.cos(rad) * baseRx * item.r));
-        ty = Math.max(76, Math.min(h - 76, phone.py + Math.sin(rad) * baseRy * item.r));
+        tx = Math.max(108, Math.min(w - 108, w * item.sx));
+        ty = Math.max(82, Math.min(h - 78, h * item.sy));
       }
       const x = phone.px + (tx - phone.px) * local + Math.sin(timeSec * 1.4 + idx * 0.9) * 5 * local + (smoothMouseX - 0.5) * -16 * local;
       const y = phone.py + (ty - phone.py) * local + Math.cos(timeSec * 1.7 + idx * 1.1) * 6 * local + (mouseYNorm - 0.5) * -10 * local;
@@ -852,14 +858,6 @@
   const btnCopyConfig = document.getElementById('btnCopyConfig');
   if (btnCopyConfig) btnCopyConfig.addEventListener('click', () => copyText(`const DEFAULT_CONTACTS = ${JSON.stringify(contacts, null, 2)};`, 'Config GitHub copiée'));
 
-  let brandClicks = 0, brandClickTimer = null;
-  const hudBrand = document.querySelector('.hud-brand');
-  if (hudBrand) hudBrand.addEventListener('click', (e) => {
-    brandClicks++; clearTimeout(brandClickTimer);
-    brandClickTimer = setTimeout(() => { brandClicks = 0; }, 650);
-    if (brandClicks >= 3) { e.stopPropagation(); brandClicks = 0; requestAdminEdit(); }
-  });
-  if (cameraHotspot) cameraHotspot.addEventListener('click', () => { triggerShutterFlash(); showToast('📸 Ouverture de @art__stronomie…'); });
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); requestAdminEdit(); }
     if (e.key === 'Escape') { detailBackdrop.classList.remove('open'); editBackdrop.classList.remove('open'); }
@@ -972,10 +970,20 @@
       }
     }
 
-    heroOverlay.style.opacity = atTop ? '1' : '0';
-    heroOverlay.style.transform = atTop ? 'translate3d(0,0,0)' : 'translate3d(0,-14px,0)';
-    heroOverlay.style.visibility = atTop ? 'visible' : 'hidden';
-    if (heroInner) heroInner.style.pointerEvents = atTop ? 'auto' : 'none';
+    if (heroOverlay) {
+      heroOverlay.style.opacity = atTop ? '1' : '0';
+      heroOverlay.style.transform = atTop ? 'translate(-50%, 0)' : 'translate(-50%, 16px)';
+      heroOverlay.style.visibility = atTop ? 'visible' : 'hidden';
+      heroOverlay.style.pointerEvents = 'none';
+      const pw = heroOverlay.querySelector('.hero-plaque-wrap');
+      if (pw) pw.style.pointerEvents = atTop ? 'auto' : 'none';
+    }
+    const apex3d = document.getElementById('apex3dPortal');
+    if (apex3d) {
+      apex3d.style.opacity = atTop ? '1' : '0';
+      apex3d.style.visibility = atTop ? 'visible' : 'hidden';
+      apex3d.style.pointerEvents = atTop ? 'auto' : 'none';
+    }
 
     const bt = bureauReady ? videoBureau.currentTime : 0;
     const pt = porteReady ? videoPorte.currentTime : 0;
@@ -993,21 +1001,6 @@
 
     // Icônes 3D or & obsidienne en orbite autour de chaque objet tenu !
     updateOrbitIcons(dt, timeSec, atTop, p, bt, pt);
-
-    // Hotspot Canon 600D
-    if (cameraHotspot) {
-      const showCam = !atTop && p < T.HALF && bt >= 5.8 && bt <= 7.4;
-      cameraHotspot.classList.toggle('is-hidden', !showCam);
-      const camPt = videoPointToViewport(0.43, 0.435);
-      cameraHotspot.style.left = `${camPt.px.toFixed(1)}px`;
-      cameraHotspot.style.top = `${camPt.py.toFixed(1)}px`;
-    }
-
-    if (moonPortal) {
-      const inAstro = !atTop && p >= T.CONTACTS_END && p < T.HALF;
-      moonPortal.classList.toggle('is-highlighted', inAstro);
-      moonPortal.style.transform = `translate3d(${((smoothMouseX - 0.5) * -10).toFixed(1)}px, ${((mouseYNorm - 0.5) * -6 + Math.sin(timeSec * 0.9) * 3).toFixed(1)}px, 0)`;
-    }
 
     updateHUD(p, atTop);
     requestAnimationFrame(tick);

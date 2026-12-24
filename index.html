@@ -13,7 +13,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap"
     rel="stylesheet" />
   <link rel="icon" type="image/webp" href="assets/ramzi-logo.webp" />
-  <link rel="stylesheet" href="styles.css?v=38" />
+  <link rel="stylesheet" href="styles.css?v=39" />
 </head>
 
 <body>
@@ -39,11 +39,6 @@
 
   <!-- Barre supérieure fine -->
   <header class="hud-top">
-    <div class="hud-brand" data-jump="0" title="Triple-clic : accès propriétaire">
-      <img src="assets/ramzi-logo.webp" alt="CR" class="hud-logo" />
-      <span id="brandName">CHIKHI Ramzi</span>
-    </div>
-
     <nav class="hud-nav" aria-label="Chapitres du CV">
       <button class="nav-pill active" data-jump="0">Accueil</button>
       <button class="nav-pill" data-jump="0.115">Contacts</button>
@@ -79,75 +74,22 @@
   <div class="stage-fixed" id="stageFixed">
     <div class="studio-vignette" aria-hidden="true"></div>
 
-    <!-- Lune cliquable -> photos de Lune @art__stronomie -->
-    <a id="moonPortal" class="moon-portal" href="https://www.instagram.com/art__stronomie/" target="_blank"
-      rel="noopener noreferrer" aria-label="Voir mes photos de Lune sur Instagram (@art__stronomie)">
-      <span class="moon-halo"></span>
-      <span class="moon-orbit"></span>
-      <span class="moon-sphere">
-        <svg viewBox="0 0 120 120" aria-hidden="true">
-          <defs>
-            <radialGradient id="moonGrad" cx="36%" cy="32%" r="68%">
-              <stop offset="0%" stop-color="#fffdf4" />
-              <stop offset="52%" stop-color="#dfd9c9" />
-              <stop offset="86%" stop-color="#9e9990" />
-              <stop offset="100%" stop-color="#5d5a58" />
-            </radialGradient>
-            <radialGradient id="moonShadow" cx="76%" cy="70%" r="58%">
-              <stop offset="0%" stop-color="rgba(12,18,32,0.58)" />
-              <stop offset="100%" stop-color="rgba(12,18,32,0)" />
-            </radialGradient>
-          </defs>
-          <circle cx="60" cy="60" r="56" fill="url(#moonGrad)" />
-          <circle cx="42" cy="36" r="10" fill="rgba(130,124,112,0.28)" />
-          <circle cx="44" cy="38" r="7" fill="rgba(255,252,240,0.16)" />
-          <circle cx="72" cy="48" r="13" fill="rgba(115,110,100,0.26)" />
-          <circle cx="50" cy="68" r="8" fill="rgba(115,110,100,0.32)" />
-          <circle cx="34" cy="58" r="5" fill="rgba(110,106,98,0.26)" />
-          <circle cx="79" cy="76" r="7" fill="rgba(105,100,92,0.3)" />
-          <circle cx="62" cy="24" r="5.5" fill="rgba(128,122,110,0.22)" />
-          <circle cx="58" cy="88" r="6" fill="rgba(112,108,100,0.26)" />
-          <circle cx="60" cy="60" r="56" fill="url(#moonShadow)" />
-        </svg>
-      </span>
-      <span class="moon-label">
-        <strong>🌙 Photos de Lune</strong>
-        <small>@art__stronomie ↗</small>
-      </span>
+    <!-- Icône 3D Apex 3D DZ en haut à gauche sur la page d'accueil -->
+    <a id="apex3dPortal" class="apex3d-portal" href="https://www.instagram.com/apex_3d.dz/" target="_blank"
+      rel="noopener noreferrer" aria-label="Commander des impressions 3D sur Instagram (@apex_3d.dz)">
+      <img src="assets/icons/apex-3d.webp" alt="Commandez des impressions 3D — Apex 3D DZ" draggable="false" />
+      <span class="apex3d-tip">Impressions 3D<small>@apex_3d.dz ↗</small></span>
     </a>
 
-    <!-- Hotspot interactif aligné sur le Canon 600D (@art__stronomie) -->
-    <a id="cameraHotspot" class="camera-hotspot is-hidden" href="https://www.instagram.com/art__stronomie/"
-      target="_blank" rel="noopener noreferrer" aria-label="Ouvrir mes belles prises photo sur Instagram (@art__stronomie)">
-      <span class="cam-ring"></span>
-      <span class="cam-label">
-        <strong>📸 Mes belles prises</strong>
-        <small>@art__stronomie ↗</small>
-      </span>
-    </a>
-
-    <!-- Flash discret déclencheur photo -->
-    <div class="shutter-flash" id="shutterFlash" aria-hidden="true"></div>
-
-    <!-- HERO : Nom net et compact sur le bord gauche pour ne jamais masquer le personnage -->
-    <section class="hero-overlay" id="heroOverlay" aria-label="Présentation">
-      <div class="hero-inner">
-        <span class="hero-kicker">
-          <span class="kicker-dot"></span>
-          Portfolio Studio
-        </span>
-        <h1 class="hero-title" aria-label="CHIKHI Ramzi">
-          <span class="hero-last">CHIKHI</span>
-          <span class="hero-first">Ramzi</span>
-        </h1>
-        <p class="hero-subtitle">
-          Électromécanicien · Formateur Soroban, Robotique &amp; Astronomie — Tizi-Ouzou, Algérie
-        </p>
-        <div class="hero-cta-row">
-          <button class="hud-btn" data-jump="0.115">Contacts</button>
-          <button class="hud-btn ghost" data-jump="0.70">Parcours</button>
-          <button class="hud-btn ghost" id="btnHeroVcf">vCard</button>
-        </div>
+    <!-- HERO : Nouvelle plaque en laiton & obsidienne avec boutons interactifs -->
+    <section class="hero-overlay" id="heroOverlay" aria-label="CHIKHI Ramzi — Portfolio Studio">
+      <div class="hero-plaque-wrap">
+        <img class="hero-plaque-img" src="assets/hero-plaque.webp"
+          alt="CHIKHI Ramzi — Électromécanicien · Formateur Soroban, Robotique & Astronomie — Tizi-Ouzou, Algérie"
+          draggable="false" />
+        <button type="button" class="plaque-hit hit-contacts" data-jump="0.115" aria-label="Voir mes Contacts"></button>
+        <button type="button" class="plaque-hit hit-parcours" data-jump="0.70" aria-label="Découvrir mon Parcours"></button>
+        <button type="button" class="plaque-hit hit-vcard" id="btnHeroVcf" aria-label="Télécharger ma vCard (.vcf)"></button>
       </div>
     </section>
 
@@ -247,7 +189,7 @@
   <script src="vendor/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-  <script src="app.js?v=38" defer></script>
+  <script src="app.js?v=39" defer></script>
 </body>
 
 </html>
