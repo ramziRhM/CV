@@ -34,6 +34,7 @@
       video: 'bureau',
       tStart: 1.15, tPeakIn: 1.60, tPeakOut: 2.95, tEnd: 3.35,
       fixedSlot: [0.36, 0.78],
+      mobileSlot: [0.50, 0.84],
       anchor: [0.64, 0.37],
       speed: 0.22, size: 98,
       img: 'assets/icons/contacts-qr.webp',
@@ -48,6 +49,7 @@
       video: 'bureau',
       tStart: 4.95, tPeakIn: 5.55, tPeakOut: 7.65, tEnd: 8.25,
       fixedSlot: [0.14, 0.28],
+      mobileSlot: [0.19, 0.18],
       anchor: [0.43, 0.43],
       speed: 0.16, size: 108,
       img: 'assets/icons/photo-camera.webp',
@@ -70,6 +72,7 @@
       video: 'bureau',
       tStart: 5.05, tPeakIn: 5.65, tPeakOut: 7.65, tEnd: 8.25,
       fixedSlot: [0.80, 0.28],
+      mobileSlot: [0.81, 0.18],
       anchor: [0.43, 0.43],
       speed: 0.16, size: 106,
       img: 'assets/icons/astro-moon.webp',
@@ -96,6 +99,7 @@
       video: 'bureau',
       tStart: 5.10, tPeakIn: 5.70, tPeakOut: 7.65, tEnd: 8.25,
       fixedSlot: [0.14, 0.68],
+      mobileSlot: [0.19, 0.76],
       anchor: [0.43, 0.43],
       speed: 0.16, size: 100,
       img: 'assets/icons/photo-landscape.webp',
@@ -122,6 +126,7 @@
       video: 'bureau',
       tStart: 5.15, tPeakIn: 5.75, tPeakOut: 7.65, tEnd: 8.25,
       fixedSlot: [0.82, 0.68],
+      mobileSlot: [0.81, 0.76],
       anchor: [0.43, 0.43],
       speed: 0.16, size: 98,
       img: 'assets/icons/photo-studio.webp',
@@ -150,6 +155,7 @@
       video: 'porte',
       tStart: 0.55, tPeakIn: 1.05, tPeakOut: 2.35, tEnd: 2.80,
       fixedSlot: [0.16, 0.36],
+      mobileSlot: [0.22, 0.70],
       anchor: [0.58, 0.34],
       speed: 0.18, size: 118,
       img: 'assets/icons/military-cap.webp',
@@ -176,6 +182,7 @@
       video: 'porte',
       tStart: 2.95, tPeakIn: 3.40, tPeakOut: 4.80, tEnd: 5.25,
       fixedSlot: [0.13, 0.24],
+      mobileSlot: [0.18, 0.18],
       anchor: [0.64, 0.50],
       speed: 0.15, size: 98,
       img: 'assets/icons/electro-motor.webp',
@@ -201,6 +208,7 @@
       video: 'porte',
       tStart: 3.00, tPeakIn: 3.45, tPeakOut: 4.80, tEnd: 5.25,
       fixedSlot: [0.89, 0.30],
+      mobileSlot: [0.82, 0.22],
       anchor: [0.64, 0.50],
       speed: 0.15, size: 98,
       img: 'assets/icons/electro-cabinet.webp',
@@ -226,6 +234,7 @@
       video: 'porte',
       tStart: 3.05, tPeakIn: 3.50, tPeakOut: 4.80, tEnd: 5.25,
       fixedSlot: [0.11, 0.57],
+      mobileSlot: [0.17, 0.52],
       anchor: [0.64, 0.50],
       speed: 0.15, size: 96,
       img: 'assets/icons/electro-factory.webp',
@@ -250,6 +259,7 @@
       video: 'porte',
       tStart: 3.10, tPeakIn: 3.55, tPeakOut: 4.80, tEnd: 5.25,
       fixedSlot: [0.27, 0.80],
+      mobileSlot: [0.22, 0.79],
       anchor: [0.64, 0.50],
       speed: 0.15, size: 94,
       img: 'assets/icons/skills-oscillo.webp',
@@ -270,6 +280,7 @@
       video: 'porte',
       tStart: 3.15, tPeakIn: 3.60, tPeakOut: 4.80, tEnd: 5.25,
       fixedSlot: [0.89, 0.70],
+      mobileSlot: [0.81, 0.76],
       anchor: [0.64, 0.50],
       speed: 0.15, size: 94,
       img: 'assets/icons/edu-diploma.webp',
@@ -293,6 +304,7 @@
       video: 'porte',
       tStart: 5.55, tPeakIn: 6.05, tPeakOut: 8.15, tEnd: 8.65,
       fixedSlot: [0.13, 0.28],
+      mobileSlot: [0.19, 0.20],
       anchor: [0.71, 0.49],
       speed: 0.15, size: 104,
       img: 'assets/icons/trainer-soroban.webp',
@@ -318,6 +330,7 @@
       video: 'porte',
       tStart: 5.65, tPeakIn: 6.15, tPeakOut: 8.15, tEnd: 8.65,
       fixedSlot: [0.14, 0.68],
+      mobileSlot: [0.20, 0.75],
       anchor: [0.71, 0.49],
       speed: 0.15, size: 102,
       img: 'assets/icons/trainer-robotics.webp',
@@ -342,6 +355,7 @@
       video: 'porte',
       tStart: 5.75, tPeakIn: 6.25, tPeakOut: 8.15, tEnd: 8.65,
       fixedSlot: [0.89, 0.46],
+      mobileSlot: [0.81, 0.36],
       anchor: [0.71, 0.49],
       speed: 0.15, size: 102,
       img: 'assets/icons/trainer-astro.webp',
@@ -534,16 +548,14 @@
   setupVideo(videoBureau, () => { bureauReady = true; });
   setupVideo(videoPorte, () => { porteReady = true; });
 
-  // Charge la version All-Intra (-g 1, zéro B-frames) adaptée : 960×540 Baseline sur mobile (fluide & >2× Retina), 1280×720 High sur PC
-  const isInitialMobile = window.innerWidth <= 820;
-  function attachVideoSources(video, desktopMp4, mobileMp4, fallbackWebm) {
+  // Charge la vidéo All-Intra (-g 1, zéro B-frames) en 1280×720 netteté max pour PC & plein-écran mobile
+  function attachVideoSources(video, desktopMp4, fallbackWebm) {
     if (!video) return;
-    const primary = isInitialMobile ? mobileMp4 : desktopMp4;
-    video.innerHTML = `<source src="${primary}" type="video/mp4" /><source src="${fallbackWebm}" type="video/webm" />`;
+    video.innerHTML = `<source src="${desktopMp4}" type="video/mp4" /><source src="${fallbackWebm}" type="video/webm" />`;
     try { video.load(); video.pause(); } catch (_) {}
   }
-  attachVideoSources(videoBureau, './assets/gestes-bureau.mp4', './assets/gestes-bureau-mobile.mp4', './assets/gestes-bureau.webm');
-  attachVideoSources(videoPorte, './assets/gestes-portemanteau.mp4', './assets/gestes-portemanteau-mobile.mp4', './assets/gestes-portemanteau.webm');
+  attachVideoSources(videoBureau, './assets/gestes-bureau.mp4', './assets/gestes-bureau.webm');
+  attachVideoSources(videoPorte, './assets/gestes-portemanteau.mp4', './assets/gestes-portemanteau.webm');
 
   setTimeout(() => {
     [[videoBureau, './assets/gestes-bureau.webm'], [videoPorte, './assets/gestes-portemanteau.webm']].forEach(([v, webm]) => {
@@ -610,21 +622,11 @@
     const vw = window.innerWidth, vh = window.innerHeight;
     const videoAspect = 16 / 9;
     const screenAspect = vw / Math.max(1, vh);
-    const isMobile = vw <= 820;
-    let renderW, renderH, objPosX, objPosY;
-    if (isMobile) {
-      // Sur téléphone : object-fit: contain (affiche 100% du cadre : Canon 600D + Ramzi + Portemanteau !)
-      objPosX = 0.50;
-      objPosY = 0.42;
-      if (screenAspect > videoAspect) { renderH = vh; renderW = vh * videoAspect; }
-      else { renderW = vw; renderH = vw / videoAspect; }
-    } else {
-      // Sur PC : object-fit: cover plein écran
-      objPosX = 0.54;
-      objPosY = 0.44;
-      if (screenAspect > videoAspect) { renderW = vw; renderH = vw / videoAspect; }
-      else { renderH = vh; renderW = vh * videoAspect; }
-    }
+    const objPosX = 0.54;
+    const objPosY = vw <= 820 ? 0.22 : 0.44;
+    let renderW, renderH;
+    if (screenAspect > videoAspect) { renderW = vw; renderH = vw / videoAspect; }
+    else { renderH = vh; renderW = vh * videoAspect; }
     const offsetX = (vw - renderW) * objPosX;
     const offsetY = (vh - renderH) * objPosY;
     return { px: offsetX + vx * renderW, py: offsetY + vy * renderH };
@@ -864,9 +866,11 @@
       const local = smoothstep((showAmount - delay) / Math.max(0.32, 1 - chipNodes.length * 0.032));
       let tx, ty;
       if (isMobile) {
-        const col = idx % 3, row = Math.floor(idx / 3);
-        tx = w * (0.19 + col * 0.31);
-        ty = h - 78 - (3 - row) * 44;
+        // 2 colonnes largement éparpillées sur les bords gauche/droit pour laisser le centre libre !
+        const isRight = idx >= 6;
+        const row = isRight ? idx - 6 : idx;
+        tx = w * (isRight ? 0.80 : 0.20);
+        ty = h * (0.16 + row * 0.115);
       } else {
         tx = Math.max(108, Math.min(w - 108, w * item.sx));
         ty = Math.max(82, Math.min(h - 78, h * item.sy));
