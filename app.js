@@ -1,34 +1,40 @@
 /* ==========================================================================
-   CHIKHI Ramzi — CV Portfolio 3D Éparpillé & Immersion WebGL
-   240 images WebP 720×720 + Rotation 360° Souris/Doigt + Scroll 6 Chapitres
+   CHIKHI Ramzi — Moteur Vidéo HD 720p (Sans effet bleu WebGL)
+   - Écran de chargement studio (assets/loading-studio.jpg) — zéro "240 images"
+   - 3 balises <video> HTML5 pilotées au scroll (GSAP ScrollTrigger scrub: 0.5)
+     & suivi de la tête à la souris en haut de page (scrollY <= 20)
+   - Icônes contacts éparpillées AUTOUR du téléphone UNIQUEMENT quand il est
+     entièrement levé (1.15s -> 3.35s de gestes-bureau), puis rétractées !
    ========================================================================== */
 
 (() => {
   'use strict';
 
   const STORAGE_KEY = 'chikhi_ramzi_cv3d_contacts_v3';
-  const TOTAL_FRAMES = 240;
-  const ROT_COUNT = 125;
-  const PHONE_START = 124;
-  const PHONE_END = TOTAL_FRAMES - 1;
-  const FRAME_SIZE = 720;
 
-  /* Chronologie du scroll (0.0 -> 1.0)
-     0.00..0.14 : Identité + 360° souris -> retour de face
-     0.14..0.28 : Formation (range longue-vue)
-     0.28..0.44 : Expérience, Stage & Associatif (sort le téléphone)
-     0.44..0.67 : Téléphone affiché + Immersion WebGL & Coordonnées 100%
-     0.67..0.79 : Range le téléphone en poche (séquence à l'envers)
-     0.79..0.94 : Compétences techniques, Savoir-être, Langues & Intérêts (téléphone rangé !)
-     0.94..1.00 : Carte signature finale */
-  const P_RETURN_FRONT = 0.12;
-  const P_PHONE_FWD    = 0.56;
-  const P_PHONE_HOLD   = 0.68;
-  const P_PHONE_BACK   = 0.80;
+  /* Chronologie exacte alignée sur les gestes des 2 vidéos (10s chacune) :
+     - scrollY <= 20 : video-head (head-tracking) pilotée par mouseX lerp
+     - 0.00 .. 0.50  : video-bureau (0.0s -> 10.0s)
+         0.00 .. 0.20 (0.0s -> 4.0s)  : Téléphone levé -> contacts éparpillés autour du téléphone (1.15s -> 3.35s)
+         0.20 .. 0.50 (4.0s -> 10.0s) : Canon 600D + flash (6.5s) -> @art__stronomie
+     - 0.50 .. 1.00  : video-portemanteau (0.0s -> 10.0s)
+         0.50 .. 0.64 (0.0s -> 2.8s)  : Casquette militaire
+         0.64 .. 0.765 (2.8s -> 5.3s) : Combinaison bleue d'électromécanicien
+         0.765 .. 0.94 (5.3s -> 8.8s) : Blouse blanche de formateur
+         0.94 .. 1.00 (8.8s -> 10.0s) : Profil, compétences, langues & QR vCard */
+  const T = {
+    CONTACTS_END: 0.20,
+    HALF: 0.50,
+    MILITARY_END: 0.64,
+    ELECTRO_END: 0.765,
+    TRAINER_END: 0.94,
+    CLOSING_START: 0.94
+  };
 
+  /* Coordonnées par défaut (EXACTES, inchangées) */
   const DEFAULT_CONTACTS = {
     fullName: 'CHIKHI Ramzi',
-    phone: '+213 797 73 60 54', // Appel, WhatsApp & Telegram
+    phone: '+213 797 73 60 54',
     phone2: '+213 669 95 52 42',
     email: 'chikhiramzi1@gmail.com',
     linkedin: 'https://www.linkedin.com/in/ramzi-chikhi-6a1316318',
@@ -41,311 +47,281 @@
     press3: 'https://lwastj15.vercel.app/'
   };
 
-  /* Données réelles du CV de Mr CHIKHI Ramzi, éparpillées en 3D autour du personnage */
-  const CV_NODES = [
-    /* -------- CHAPITRE 1 : IDENTITÉ & 360° (0.00 -> 0.16) -------- */
+  /* Cartes compactes par section (bord gauche, sans masquer le personnage ni les objets) */
+  const CV_GROUPS = [
     {
-      id: 'hero', chapter: 0, heroSculpt: true, start: -0.05, peakStart: 0.0, peakEnd: 0.10, end: 0.16,
-      x: -0.31, y: -0.02, z: 46, ry: 14, rx: 0,
-      html: `
-        <span class="hero-kicker">✦ Électromécanicien · Master 2</span>
-        <h2 class="hero-name-3d">
-          <span class="name-last">Chikhi</span>
-          <span class="name-first">Ramzi</span>
-        </h2>
-        <div class="hero-rule"></div>
-        <p class="hero-lead">Ingénierie électromécanique, drones, robotique &amp; passion de l’astronomie.</p>
-        <div class="cv-tags"><span>Drones</span><span>Robotique</span><span>Soroban</span><span>Astronomie</span></div>
-      `
-    },
-    {
-      id: 'pill-born', chapter: 0, pill: true, start: -0.05, peakStart: 0.0, peakEnd: 0.10, end: 0.16,
-      x: 0.31, y: -0.24, z: 22, ry: -10,
-      html: `<span>📍</span> Tizi-Ouzou · Azeffoune`
-    },
-    {
-      id: 'pill-award', chapter: 0, pill: true, start: -0.05, peakStart: 0.0, peakEnd: 0.10, end: 0.16,
-      x: 0.34, y: -0.04, z: 30, ry: -14,
-      html: `<span>🏆</span> 3ème Prix Astronomie 2024`
-    },
-    {
-      id: 'pill-scratch', chapter: 0, pill: true, start: -0.05, peakStart: 0.0, peakEnd: 0.10, end: 0.16,
-      x: 0.31, y: 0.16, z: 24, ry: -10,
-      html: `<span>🤖</span> 48 Formateurs Scratch`
-    },
-
-    /* -------- CHAPITRE 2 : FORMATION (0.12 -> 0.25) -------- */
-    {
-      id: 'edu-master', chapter: 1, start: 0.11, peakStart: 0.15, peakEnd: 0.21, end: 0.25,
-      x: -0.34, y: -0.17, z: 40, ry: 13, w: '266px', dark: true,
-      detail: {
-        eyebrow: 'Formation · 09/2022 – 11/2024',
-        title: 'Master 2 Maintenance Industrielle',
-        sub: 'Université de Mouloud Mammeri de Tizi-Ouzou (UMMTO)',
-        desc: 'Spécialisation en systèmes électromécaniques, fiabilité et conception aéronautique appliquée.',
-        bullets: [
-          'Conception & réalisation de drones à voilure fixe',
-          'Fiabilité des systèmes',
-          'Stratégie de maintenance',
-          'Acoustique appliquée'
-        ]
-      },
-      html: `
-        <span class="eyebrow">09/2022 – 11/2024</span>
-        <h3>Master 2 Maintenance industrielle</h3>
-        <div class="cv-meta">UMMTO · Tizi-Ouzou</div>
-        <p>Conception &amp; réalisation de drones à voilure fixe, fiabilité, acoustique appliquée.</p>
-        <span class="cv-more">Cliquer pour le détail →</span>
-      `
-    },
-    {
-      id: 'edu-soroban', chapter: 1, start: 0.12, peakStart: 0.16, peakEnd: 0.21, end: 0.25,
-      x: 0.34, y: -0.16, z: 36, ry: -13, w: '266px',
-      detail: {
-        eyebrow: 'Certification · 02/2023 – 06/2024',
-        title: 'Formateur des formateurs, SOROBAN',
-        sub: 'International Academy for Training & Human Capacity Development',
-        desc: 'Formation avancée en pédagogie active, calcul mental japonais et puzzles logiques.',
-        bullets: [
-          'Techniques d’animation',
-          'Résolution Rubik’s : 3×3, 4×4, 2×2×3, 2×2, pyramidal, cylindre',
-          'Calcul mental',
-          'Préparation de cours et fiches techniques'
-        ]
-      },
-      html: `
-        <span class="eyebrow">02/2023 – 06/2024</span>
-        <h3>Formateur des formateurs, SOROBAN</h3>
-        <div class="cv-meta">International Academy</div>
-        <p>Animation, calcul mental, Rubik’s (3×3, 4×4, pyramidal, cylindre) &amp; fiches techniques.</p>
-        <span class="cv-more">Cliquer pour le détail →</span>
-      `
-    },
-    {
-      id: 'edu-licence', chapter: 1, start: 0.12, peakStart: 0.16, peakEnd: 0.22, end: 0.26,
-      x: -0.34, y: 0.18, z: 26, ry: 10, w: '256px',
-      detail: {
-        eyebrow: 'Formation · 09/2018 – 07/2022',
-        title: 'Licence Maintenance Industrielle',
-        sub: 'Université de Mouloud Mammeri de Tizi-Ouzou (UMMTO)',
-        desc: 'Socle solide en mécanique, conception assistée par ordinateur et génie électrique.',
-        bullets: [
-          'Conception assistée par ordinateur (CAO)',
-          'Électronique fondamentale',
-          'Électrotechnique fondamentale',
-          'Ondes & Vibration',
-          'Résistance des matériaux'
-        ]
-      },
-      html: `
-        <span class="eyebrow">09/2018 – 07/2022</span>
-        <h3>Licence Maintenance industrielle</h3>
-        <div class="cv-meta">UMMTO · Tizi-Ouzou</div>
-        <p>CAO, électronique, électrotechnique, ondes-vibration &amp; résistance des matériaux.</p>
-        <span class="cv-more">Cliquer pour le détail →</span>
-      `
-    },
-    {
-      id: 'edu-bac', chapter: 1, start: 0.13, peakStart: 0.17, peakEnd: 0.22, end: 0.26,
-      x: 0.33, y: 0.18, z: 20, ry: -10, w: '238px',
-      html: `
-        <span class="eyebrow">Juillet 2018</span>
-        <h3>Baccalauréat Scientifique</h3>
-        <div class="cv-meta">Lycée IBN MAATI</div>
-        <p>Boukhalfa, Tizi-Ouzou.</p>
-      `
-    },
-
-    /* -------- CHAPITRE 3 : EXPÉRIENCE (0.24 -> 0.36, s'efface juste avant le flip téléphone à frame_190) -------- */
-    {
-      id: 'exp-soroban', chapter: 2, start: 0.23, peakStart: 0.27, peakEnd: 0.33, end: 0.365,
-      x: -0.35, y: -0.25, z: 36, ry: 12, w: '264px', dark: true,
-      detail: {
-        eyebrow: 'Formateur · Déc 2023 – Actuel',
-        title: 'Formateur Soroban & Calcul Mental',
-        sub: 'EcoProgress · IDL · Eco’Phenix (Tizi-Ouzou)',
-        desc: 'Accompagnement pédagogique d’enfants (6–13 ans) et d’adultes (22–34 ans) vers l’excellence.',
-        bullets: [
-          'EcoProgress : groupes de 8 enfants (6–8 ans) & 4 enfants (10–13 ans)',
-          'IDL : préparation aux concours, compétitions & olympiades de calcul mental et Rubik’s',
-          'Eco’Phenix : formation d’adultes (22–34 ans) & conception de programmes sur mesure'
-        ]
-      },
-      html: `
-        <span class="eyebrow">Déc 2023 – Actuel</span>
-        <h3>Formateur Soroban</h3>
-        <div class="cv-meta">EcoProgress · IDL · Eco’Phenix</div>
-        <p>Enfants &amp; adultes, préparation aux olympiades de calcul mental et Rubik’s.</p>
-        <span class="cv-more">Voir les missions →</span>
-      `
-    },
-    {
-      id: 'exp-robotique', chapter: 2, start: 0.24, peakStart: 0.28, peakEnd: 0.33, end: 0.365,
-      x: 0.35, y: -0.25, z: 38, ry: -12, w: '260px',
-      detail: {
-        eyebrow: 'Formateur · Sep 2023 – Actuel',
-        title: 'Formateur Robotique & Électronique',
-        sub: 'LWASTJ — Tizi-Ouzou',
-        desc: 'Encadrement de groupes d’adolescents et d’animateurs juniors à la programmation électronique.',
-        bullets: [
-          'Prise en charge de groupes d’adolescents',
-          'Encadrement d’un groupe d’animateurs juniors',
-          'Conception de programmes pratiques robotique & électronique'
-        ]
-      },
-      html: `
-        <span class="eyebrow">Sep 2023 – Actuel</span>
-        <h3>Formateur Robotique</h3>
-        <div class="cv-meta">LWASTJ Tizi-Ouzou</div>
-        <p>Adolescents, animateurs juniors &amp; programmation électronique.</p>
-        <span class="cv-more">Voir les missions →</span>
-      `
-    },
-    {
-      id: 'exp-scratch', chapter: 2, start: 0.24, peakStart: 0.28, peakEnd: 0.33, end: 0.365,
-      x: -0.37, y: 0.01, z: 30, ry: 14, w: '256px',
-      detail: {
-        eyebrow: 'Formateur des formateurs · Oct 2024 – Jan 2025',
-        title: 'Formation Scratch à Grande Échelle',
-        sub: 'ODEJ — Office des établissements de jeunes de Tizi-Ouzou',
-        desc: 'Coordination et formation d’un collectif régional réparti sur toute la wilaya.',
-        bullets: [
-          'Prise en charge de 48 animateurs/formateurs (maisons de jeunes & centres scientifiques)',
-          'Sessions interactives sur le logiciel Scratch',
-          'Encadrement des TP, évaluation & collaboration inter-formateurs'
-        ]
-      },
-      html: `
-        <span class="eyebrow">Oct 2024 – Jan 2025</span>
-        <h3>Formateur Scratch · ODEJ</h3>
-        <div class="cv-meta">48 Formateurs · Wilaya T-O</div>
-        <p>Sessions interactives, TP en petits groupes &amp; suivi pédagogique.</p>
-        <span class="cv-more">Voir les missions →</span>
-      `
-    },
-    {
-      id: 'exp-astro', chapter: 2, start: 0.24, peakStart: 0.28, peakEnd: 0.33, end: 0.365,
-      x: 0.37, y: 0.01, z: 32, ry: -14, w: '264px', dark: true,
-      detail: {
-        eyebrow: 'Animateur · 2018 – Actuel',
-        title: 'Animateur Scientifique & Astronomie',
-        sub: 'LWASTJ Tizi-Ouzou',
-        desc: 'Animation de Nuits des étoiles, observations planétaires et événements nationaux & africains.',
-        bullets: [
-          'Organisation du 1er Festival Africain d’Astronomie (Août 2022)',
-          'Participation au « First National Meeting of Young Amateur Astronomers »',
-          '3ème Prix « Olympiade Nationale d’Astronomie » 2024 à Mostaganem',
-          'Observations planétaires, carte du ciel & astrophotographie'
-        ],
-        link: {
-          label: 'Lire l’article El Moudjahid (2022) →',
-          url: 'https://www.elmoudjahid.dz/fr/societe/1er-festival-de-l-astronomie-tizi-ouzou-voyage-intergalactique-pour-des-enfants-sahraouis-186562'
+      id: 'group-astro',
+      start: 0.23,
+      peakStart: 0.26,
+      peakEnd: 0.44,
+      end: 0.49,
+      eyebrow: 'Canon 600D',
+      title: 'Photos de Lune & Belles prises',
+      desc: 'Cliquez sur la Lune ou sur l’objectif pour ouvrir @art__stronomie.',
+      cards: [
+        {
+          id: 'exp-astro',
+          eyebrow: '2018 – Actuel · LWASTJ',
+          title: 'Animateur Scientifique & Astronomie',
+          text: '1er Festival africain d’astronomie 2022, observations & astrophotographie.',
+          award: '🏆 3ème Prix Olympiade 2024',
+          more: 'Voir + article →',
+          links: [
+            { label: '@art__stronomie ↗', url: 'https://www.instagram.com/art__stronomie/' },
+            { label: 'El Moudjahid ↗', url: 'https://www.elmoudjahid.dz/fr/societe/1er-festival-de-l-astronomie-tizi-ouzou-voyage-intergalactique-pour-des-enfants-sahraouis-186562' }
+          ],
+          detail: {
+            eyebrow: 'Animateur · 2018 – Actuel',
+            title: 'Animateur Scientifique & Astronomie',
+            sub: 'LWASTJ Tizi-Ouzou',
+            desc: 'Animation de Nuits des étoiles, observations planétaires et événements nationaux & africains.',
+            bullets: [
+              'Organisation du 1er Festival Africain d’Astronomie (Août 2022)',
+              'Participation au « First National Meeting of Young Amateur Astronomers »',
+              '3ème Prix « Olympiade Nationale d’Astronomie » 2024 à Mostaganem',
+              'Observations planétaires, carte du ciel & astrophotographie'
+            ],
+            link: {
+              label: 'Lire l’article El Moudjahid (2022) →',
+              url: 'https://www.elmoudjahid.dz/fr/societe/1er-festival-de-l-astronomie-tizi-ouzou-voyage-intergalactique-pour-des-enfants-sahraouis-186562'
+            }
+          }
         }
-      },
-      html: `
-        <span class="eyebrow">2018 – Actuel · LWASTJ</span>
-        <h3>Astronomie &amp; Science</h3>
-        <p>Festival africain d’astronomie 2022, astrophotographie &amp; Nuits des étoiles.</p>
-        <span class="award-badge">🏆 3ème Prix Olympiade 2024</span>
-        <span class="cv-more" style="display:block">Voir + article presse →</span>
-      `
+      ]
     },
     {
-      id: 'exp-seaal', chapter: 2, start: 0.25, peakStart: 0.29, peakEnd: 0.34, end: 0.37,
-      x: -0.34, y: 0.27, z: 26, ry: 11, w: '258px',
-      detail: {
-        eyebrow: 'Stage industriel · Mars – Avril 2022',
-        title: 'Stage Électromécanicien — SEAAL',
-        sub: 'Centre de production de Taksebt',
-        desc: 'Immersion en maintenance industrielle lourde et automatismes.',
-        bullets: [
-          'Branchement des moteurs asynchrones',
-          'Fonctionnement des armoires électriques',
-          'Automates programmables industriels',
-          'Maintenance des moteurs de pompage à haut débit'
-        ]
-      },
-      html: `
-        <span class="eyebrow">Mars – Avril 2022</span>
-        <h3>Stage SEAAL · Taksebt</h3>
-        <p>Moteurs asynchrones, armoires électriques, automates &amp; pompage haut débit.</p>
-        <span class="cv-more">Voir le stage →</span>
-      `
+      id: 'group-military',
+      start: 0.51,
+      peakStart: 0.53,
+      peakEnd: 0.615,
+      end: 0.64,
+      eyebrow: 'Casquette militaire',
+      title: 'Expérience Militaire',
+      desc: 'Discipline, rigueur opérationnelle & sens du devoir.',
+      cards: [
+        {
+          id: 'exp-military',
+          eyebrow: 'Rigueur & Engagement',
+          title: 'Discipline & Responsabilités',
+          text: 'Gestion de situations exigeantes, coordination d’équipe & méthodologie.',
+          tags: ['Discipline', 'Leadership', 'Rigueur', 'Esprit d’équipe']
+        }
+      ]
     },
     {
-      id: 'exp-assoc', chapter: 2, start: 0.25, peakStart: 0.29, peakEnd: 0.34, end: 0.37,
-      x: 0.34, y: 0.27, z: 24, ry: -11, w: '258px',
-      detail: {
-        eyebrow: 'Engagement · 2020 – Actuel',
-        title: 'Mouvement Associatif & Leadership',
-        sub: 'Clubs & Fédérations Scientifiques',
-        desc: 'Engagement actif dans la vulgarisation scientifique et technologique en Algérie.',
-        bullets: [
-          'Président & membre fondateur — Club universitaire GeekTronic (2020–2023)',
-          'Membre fondateur — Fédération Algérienne des Activités Scientifiques (2024)',
-          'Membre — Association Algérienne des Jeunes Astronomes Amateurs (2023–Actuel)',
-          'Membre — LWASTJ (2021–Actuel) & Les Petits Débrouillards (2020–Actuel)'
-        ]
-      },
-      html: `
-        <span class="eyebrow">2020 – Actuel</span>
-        <h3>Mouvement Associatif</h3>
-        <div class="cv-meta">Fondateur GeekTronic &amp; FASTJ</div>
-        <p>Jeunes Astronomes Amateurs, LWASTJ &amp; Petits Débrouillards.</p>
-        <span class="cv-more">Voir tout →</span>
-      `
+      id: 'group-electro',
+      start: 0.64,
+      peakStart: 0.66,
+      peakEnd: 0.745,
+      end: 0.765,
+      eyebrow: 'Combinaison bleue',
+      title: 'Électromécanicien',
+      desc: 'Maintenance industrielle, drones & automatismes.',
+      cards: [
+        {
+          id: 'edu-master',
+          eyebrow: '09/2022 – 11/2024 · UMMTO',
+          title: 'Master 2 Maintenance industrielle',
+          text: 'Drones à voilure fixe, fiabilité & acoustique.',
+          more: 'Détail →',
+          detail: {
+            eyebrow: 'Formation · 09/2022 – 11/2024',
+            title: 'Master 2 Maintenance Industrielle',
+            sub: 'Université de Mouloud Mammeri de Tizi-Ouzou (UMMTO)',
+            desc: 'Spécialisation en systèmes électromécaniques, fiabilité et conception aéronautique appliquée.',
+            bullets: [
+              'Conception & réalisation de drones à voilure fixe',
+              'Fiabilité des systèmes',
+              'Stratégie de maintenance',
+              'Acoustique appliquée'
+            ]
+          }
+        },
+        {
+          id: 'exp-seaal',
+          eyebrow: 'Mars – Avril 2022',
+          title: 'Stage SEAAL · Taksebt',
+          text: 'Moteurs asynchrones, armoires & automates.',
+          more: 'Détail →',
+          detail: {
+            eyebrow: 'Stage industriel · Mars – Avril 2022',
+            title: 'Stage Électromécanicien — SEAAL',
+            sub: 'Centre de production de Taksebt',
+            desc: 'Immersion en maintenance industrielle lourde et automatismes.',
+            bullets: [
+              'Branchement des moteurs asynchrones',
+              'Fonctionnement des armoires électriques',
+              'Automates programmables industriels',
+              'Maintenance des moteurs de pompage à haut débit'
+            ]
+          }
+        },
+        {
+          id: 'edu-licence',
+          eyebrow: '09/2018 – 07/2022 · UMMTO',
+          title: 'Licence Maintenance industrielle',
+          text: 'CAO, électronique, électrotechnique & RDM.',
+          more: 'Détail →',
+          detail: {
+            eyebrow: 'Formation · 09/2018 – 07/2022',
+            title: 'Licence Maintenance Industrielle',
+            sub: 'Université de Mouloud Mammeri de Tizi-Ouzou (UMMTO)',
+            desc: 'Socle solide en mécanique, conception assistée par ordinateur et génie électrique.',
+            bullets: [
+              'Conception assistée par ordinateur (CAO)',
+              'Électronique fondamentale',
+              'Électrotechnique fondamentale',
+              'Ondes & Vibration',
+              'Résistance des matériaux'
+            ]
+          }
+        },
+        {
+          id: 'edu-bac',
+          eyebrow: 'Juillet 2018',
+          title: 'Baccalauréat Scientifique',
+          text: 'Lycée IBN MAATI · Boukhalfa, Tizi-Ouzou.'
+        }
+      ]
     },
-
-    /* -------- CHAPITRE 5 (APRÈS CONTACTS & TÉLÉPHONE RANGÉ) : COMPÉTENCES, LANGUES & INTÉRÊTS (0.79 -> 0.94) -------- */
     {
-      id: 'skills-tech', chapter: 4, start: 0.78, peakStart: 0.82, peakEnd: 0.90, end: 0.94,
-      x: -0.35, y: -0.13, z: 38, ry: 13, w: '268px', dark: true,
-      html: `
-        <span class="eyebrow">Compétences Techniques</span>
-        <h3>Ingénierie &amp; Prototypage</h3>
-        <div class="cv-tags">
-          <span>SolidWorks 3D</span><span>Arduino</span><span>Simulation élec.</span>
-          <span>Outillage élec.</span><span>Prototypage rapide</span><span>Éco-conception</span>
-          <span>Bureautique</span><span>Optimisation coûts</span>
-        </div>
-      `
+      id: 'group-trainer',
+      start: 0.765,
+      peakStart: 0.79,
+      peakEnd: 0.915,
+      end: 0.94,
+      eyebrow: 'Blouse blanche',
+      title: 'Formateur & Sciences',
+      desc: 'Soroban, Robotique, Scratch & Astronomie.',
+      cards: [
+        {
+          id: 'exp-soroban',
+          eyebrow: 'Déc 2023 – Actuel',
+          title: 'Formateur Soroban',
+          meta: 'EcoProgress · IDL · Eco’Phenix',
+          more: 'Missions →',
+          detail: {
+            eyebrow: 'Formateur · Déc 2023 – Actuel',
+            title: 'Formateur Soroban & Calcul Mental',
+            sub: 'EcoProgress · IDL · Eco’Phenix (Tizi-Ouzou)',
+            desc: 'Accompagnement pédagogique d’enfants (6–13 ans) et d’adultes (22–34 ans) vers l’excellence.',
+            bullets: [
+              'EcoProgress : groupes de 8 enfants (6–8 ans) & 4 enfants (10–13 ans)',
+              'IDL : préparation aux concours, compétitions & olympiades de calcul mental et Rubik’s',
+              'Eco’Phenix : formation d’adultes (22–34 ans) & conception de programmes sur mesure'
+            ]
+          }
+        },
+        {
+          id: 'edu-soroban',
+          eyebrow: '02/2023 – 06/2024',
+          title: 'Formateur des formateurs, SOROBAN',
+          meta: 'International Academy',
+          more: 'Détail →',
+          detail: {
+            eyebrow: 'Certification · 02/2023 – 06/2024',
+            title: 'Formateur des formateurs, SOROBAN',
+            sub: 'International Academy for Training & Human Capacity Development',
+            desc: 'Formation avancée en pédagogie active, calcul mental japonais et puzzles logiques.',
+            bullets: [
+              'Techniques d’animation',
+              'Résolution Rubik’s : 3×3, 4×4, 2×2×3, 2×2, pyramidal, cylindre',
+              'Calcul mental',
+              'Préparation de cours et fiches techniques'
+            ]
+          }
+        },
+        {
+          id: 'exp-robotique',
+          eyebrow: 'Sep 2023 – Actuel',
+          title: 'Formateur Robotique · LWASTJ',
+          text: 'Ados, animateurs juniors & électronique.',
+          more: 'Missions →',
+          detail: {
+            eyebrow: 'Formateur · Sep 2023 – Actuel',
+            title: 'Formateur Robotique & Électronique',
+            sub: 'LWASTJ — Tizi-Ouzou',
+            desc: 'Encadrement de groupes d’adolescents et d’animateurs juniors à la programmation électronique.',
+            bullets: [
+              'Prise en charge de groupes d’adolescents',
+              'Encadrement d’un groupe d’animateurs juniors',
+              'Conception de programmes pratiques robotique & électronique'
+            ]
+          }
+        },
+        {
+          id: 'exp-scratch',
+          eyebrow: 'Oct 2024 – Jan 2025',
+          title: 'Formateur Scratch · ODEJ',
+          text: '48 formateurs · Wilaya de Tizi-Ouzou.',
+          more: 'Missions →',
+          detail: {
+            eyebrow: 'Formateur des formateurs · Oct 2024 – Jan 2025',
+            title: 'Formation Scratch à Grande Échelle',
+            sub: 'ODEJ — Office des établissements de jeunes de Tizi-Ouzou',
+            desc: 'Coordination et formation d’un collectif régional réparti sur toute la wilaya.',
+            bullets: [
+              'Prise en charge de 48 animateurs/formateurs (maisons de jeunes & centres scientifiques)',
+              'Sessions interactives sur le logiciel Scratch',
+              'Encadrement des TP, évaluation & collaboration inter-formateurs'
+            ]
+          }
+        },
+        {
+          id: 'exp-assoc',
+          eyebrow: '2020 – Actuel',
+          title: 'Associatif & Leadership',
+          text: 'Fondateur GeekTronic & FASTJ.',
+          more: 'Voir tout →',
+          detail: {
+            eyebrow: 'Engagement · 2020 – Actuel',
+            title: 'Mouvement Associatif & Leadership',
+            sub: 'Clubs & Fédérations Scientifiques',
+            desc: 'Engagement actif dans la vulgarisation scientifique et technologique en Algérie.',
+            bullets: [
+              'Président & membre fondateur — Club universitaire GeekTronic (2020–2023)',
+              'Membre fondateur — Fédération Algérienne des Activités Scientifiques (2024)',
+              'Membre — Association Algérienne des Jeunes Astronomes Amateurs (2023–Actuel)',
+              'Membre — LWASTJ (2021–Actuel) & Les Petits Débrouillards (2020–Actuel)'
+            ]
+          }
+        }
+      ]
     },
     {
-      id: 'skills-soft', chapter: 4, start: 0.79, peakStart: 0.83, peakEnd: 0.90, end: 0.94,
-      x: -0.34, y: 0.19, z: 26, ry: 10, w: '250px',
-      html: `
-        <span class="eyebrow">Savoir-être</span>
-        <h3>Atouts humains</h3>
-        <div class="cv-tags">
-          <span>Travail d’équipe</span><span>Créativité &amp; innovation</span>
-          <span>Initiative recherche</span><span>Pédagogie</span>
-        </div>
-      `
-    },
-    {
-      id: 'skills-langs', chapter: 4, start: 0.79, peakStart: 0.83, peakEnd: 0.90, end: 0.94,
-      x: 0.35, y: -0.14, z: 38, ry: -13, w: '256px',
-      html: `
-        <span class="eyebrow">Langues</span>
-        <h3>4 Langues maîtrisées</h3>
-        <div class="lang-row"><div class="lang-top"><span>Kabyle</span><span>Maternelle</span></div><div class="lang-bar"><div class="lang-fill" style="width:100%"></div></div></div>
-        <div class="lang-row"><div class="lang-top"><span>Français</span><span>Avancé</span></div><div class="lang-bar"><div class="lang-fill" style="width:88%"></div></div></div>
-        <div class="lang-row"><div class="lang-top"><span>Arabe</span><span>Avancée</span></div><div class="lang-bar"><div class="lang-fill" style="width:88%"></div></div></div>
-        <div class="lang-row"><div class="lang-top"><span>Anglais</span><span>Intermédiaire</span></div><div class="lang-bar"><div class="lang-fill" style="width:74%"></div></div></div>
-      `
-    },
-    {
-      id: 'skills-interests', chapter: 4, start: 0.80, peakStart: 0.84, peakEnd: 0.90, end: 0.94,
-      x: 0.34, y: 0.21, z: 24, ry: -10, w: '258px', dark: true,
-      html: `
-        <span class="eyebrow">Centres d’intérêt</span>
-        <h3>Passions</h3>
-        <div class="cv-tags">
-          <span>Aéromodélisme</span><span>Astronomie</span><span>Robotique</span>
-          <span>Automobile</span><span>Randonnées &amp; Bivouac</span><span>Musique</span>
-          <span>Football</span><span>Associatif</span>
-        </div>
-      `
+      id: 'group-skills',
+      start: 0.94,
+      peakStart: 0.96,
+      peakEnd: 1.0,
+      end: 1.05,
+      eyebrow: 'Profil complet',
+      title: 'Compétences & Langues',
+      desc: 'Savoir-faire, atouts humains & passions.',
+      cards: [
+        {
+          id: 'skills-tech',
+          eyebrow: 'Technique',
+          title: 'Ingénierie & Prototypage',
+          tags: ['SolidWorks 3D', 'Arduino', 'Simulation élec.', 'Outillage élec.', 'Prototypage rapide', 'Éco-conception', 'Bureautique', 'Optimisation coûts']
+        },
+        {
+          id: 'skills-langs',
+          eyebrow: 'Langues',
+          title: '4 Langues',
+          langs: [
+            { name: 'Kabyle', level: 'Maternelle', pct: 100 },
+            { name: 'Français', level: 'Avancé', pct: 88 },
+            { name: 'Arabe', level: 'Avancée', pct: 88 },
+            { name: 'Anglais', level: 'Intermédiaire', pct: 74 }
+          ]
+        },
+        {
+          id: 'skills-soft',
+          eyebrow: 'Savoir-être & Passions',
+          title: 'Atouts & Intérêts',
+          tags: ['Travail d’équipe', 'Créativité', 'Pédagogie', 'Aéromodélisme', 'Astronomie', 'Robotique', 'Randonnées', 'Football']
+        }
+      ]
     }
   ];
 
@@ -362,21 +338,129 @@
     website: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
   };
 
-  /* DOM */
-  const canvas = document.getElementById('characterCanvas');
-  const ctx = canvas.getContext('2d', { alpha: true });
-  const canvasShell = document.getElementById('canvasShell');
+  /* ==================== ÉCRAN DE CHARGEMENT ==================== */
+  const studioLoader = document.getElementById('studioLoader');
+  const loaderFill = document.getElementById('loaderFill');
+  const loaderStatus = document.getElementById('loaderStatus');
+  let loaderHidden = false;
+
+  function setLoaderProgress(pct, text) {
+    if (loaderHidden) return;
+    if (loaderFill) loaderFill.style.width = `${Math.max(8, Math.min(100, pct))}%`;
+    if (loaderStatus && text) loaderStatus.textContent = text;
+  }
+
+  function hideLoader() {
+    if (loaderHidden) return;
+    loaderHidden = true;
+    setLoaderProgress(100, 'Prêt !');
+    setTimeout(() => {
+      if (studioLoader) studioLoader.classList.add('hidden');
+    }, 220);
+  }
+
+  /* ==================== 3 BALISES <video> HD ==================== */
+  const videoHead = document.getElementById('video-head');
+  const videoBureau = document.getElementById('video-bureau');
+  const videoPorte = document.getElementById('video-portemanteau');
+  const allVideos = [videoHead, videoBureau, videoPorte].filter(Boolean);
+
+  allVideos.forEach((v) => { try { v.pause(); } catch (_) {} });
+
+  let headReady = false;
+  let headMissing = false;
+  let bureauReady = false;
+  let porteReady = false;
+
+  const pendingTime = new WeakMap();
+  function primeVideo(v) {
+    if (!v) return;
+    try { v.pause(); } catch (_) {}
+    if (v.readyState >= 1 && v.videoWidth > 0 && v.currentTime === 0) {
+      try { v.currentTime = 0.001; } catch (_) {}
+    }
+  }
+
+  function updateLoaderState() {
+    let pct = 15;
+    if (bureauReady) pct += 45;
+    if (porteReady) pct += 35;
+    if (headReady || headMissing) pct += 5;
+    setLoaderProgress(pct, bureauReady && porteReady ? 'Studio prêt !' : 'Chargement des vidéos HD…');
+    if (bureauReady) hideLoader();
+  }
+
+  // Sécurité : ne bloque jamais l'utilisateur plus de 2,8 s
+  setTimeout(hideLoader, 2800);
+
+  function setupVideo(video, onReady, onError) {
+    if (!video) return;
+    const ready = () => {
+      try { video.pause(); } catch (_) {}
+      if (video.duration && Number.isFinite(video.duration) && video.duration > 0 && video.videoWidth > 0) {
+        onReady(video.duration);
+        primeVideo(video);
+        updateLoaderState();
+      }
+    };
+    video.addEventListener('loadedmetadata', ready);
+    video.addEventListener('canplay', ready);
+    video.addEventListener('loadeddata', ready);
+    video.addEventListener('error', () => { if (onError) onError(); updateLoaderState(); });
+    const sources = Array.from(video.querySelectorAll('source'));
+    if (sources.length) {
+      let failed = 0;
+      sources.forEach((s) => s.addEventListener('error', () => {
+        failed++;
+        if (failed >= sources.length && onError) onError();
+        updateLoaderState();
+      }));
+    }
+    video.addEventListener('seeked', () => {
+      const target = pendingTime.get(video);
+      if (target !== undefined && Math.abs(video.currentTime - target) > 0.015) {
+        pendingTime.delete(video);
+        try { video.currentTime = target; } catch (_) {}
+      } else {
+        pendingTime.delete(video);
+      }
+    });
+    if (video.readyState >= 1) ready();
+  }
+
+  setupVideo(videoHead, () => { headReady = true; headMissing = false; }, () => { headReady = false; headMissing = true; });
+  setupVideo(videoBureau, () => { bureauReady = true; });
+  setupVideo(videoPorte, () => { porteReady = true; });
+
+  // Bascule auto vers WebM 720p si le navigateur (ex: VS Code Live Preview) ne décode pas H.264
+  setTimeout(() => {
+    [[videoBureau, './assets/gestes-bureau.webm'], [videoPorte, './assets/gestes-portemanteau.webm']].forEach(([v, webm]) => {
+      if (v && v.videoWidth === 0 && !String(v.currentSrc || '').endsWith('.webm')) {
+        v.src = webm;
+        try { v.load(); v.pause(); } catch (_) {}
+      }
+    });
+  }, 1400);
+
+  function setVideoTime(video, isReady, targetSec) {
+    if (!video || !isReady || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    const clamped = Math.max(0, Math.min(video.duration - 0.01, targetSec));
+    if (Math.abs(video.currentTime - clamped) < 0.012) return;
+    if (video.seeking) {
+      pendingTime.set(video, clamped);
+      return;
+    }
+    try { video.currentTime = clamped; } catch (_) {}
+  }
+
+  /* DOM UI */
+  const heroOverlay = document.getElementById('heroOverlay');
+  const heroInner = heroOverlay.querySelector('.hero-inner');
+  const moonPortal = document.getElementById('moonPortal');
   const cameraHotspot = document.getElementById('cameraHotspot');
   const shutterFlash = document.getElementById('shutterFlash');
-  const skyCanvas = document.getElementById('skyCanvas');
-  const moonPortal = document.getElementById('moonPortal');
-  const webglCanvas = document.getElementById('webglCanvas');
   const cvSpace = document.getElementById('cvSpace');
   const holoContainer = document.getElementById('holoContacts');
-  const preloader = document.getElementById('preloader');
-  const preloadText = document.getElementById('preloadText');
-  const preloadFill = document.getElementById('preloadFill');
-  const preloadPct = document.getElementById('preloadPct');
   const phaseLabel = document.getElementById('phaseLabel');
   const scrollHint = document.getElementById('scrollHint');
   const scrollMeterFill = document.getElementById('scrollMeterFill');
@@ -389,24 +473,19 @@
   const navPills = Array.from(document.querySelectorAll('.nav-pill'));
   const cDots = Array.from(document.querySelectorAll('.c-dot'));
 
-  const cosmicSky = window.createCosmicSky ? window.createCosmicSky(skyCanvas) : { render() {}, resize() {} };
-  const webgl = window.createWebGLImmersion(webglCanvas);
-
-  const images = new Array(TOTAL_FRAMES);
-  let loadedCount = 0;
-  let ready = false;
-  let lastBlendKey = '';
-
   let contacts = loadContacts();
-  let cvDomNodes = [];
+  let groupNodes = [];
   let chipNodes = [];
 
-  /* États animés */
-  let pointerXNorm = 0.5, pointerYNorm = 0.5;
-  let smoothMouseX = 0.5, smoothMouseY = 0.5;
-  let targetRotIdx = 0, smoothRotIdx = 0;
-  let targetScroll = 0, smoothScroll = 0;
-  let smoothHolo = 0;
+  /* États animés (lerp ultra-fluide souris + vidéo) */
+  let targetMouseX = 0.5;
+  let smoothMouseX = 0.5;
+  let mouseYNorm = 0.5;
+  let targetProgress = 0;
+  let smoothProgress = 0;
+  let smoothPhoneShow = 0;
+  let lastBureauTime = 0;
+  let flashCooldown = 0;
   let lastTime = performance.now();
 
   /* ==================== HELPERS ==================== */
@@ -417,127 +496,160 @@
   function saveContacts() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts)); } catch (_) {} }
   let toastTimer = null;
   function showToast(msg) {
-    toastEl.textContent = msg; toastEl.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
   }
   function copyText(val, label) {
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(val).then(() => showToast(`✓ ${label} copié`)).catch(() => {});
-    else {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(val).then(() => showToast(`✓ ${label} copié`)).catch(() => {});
+    } else {
       const ta = document.createElement('textarea');
-      ta.value = val; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
+      ta.value = val;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
       try { document.execCommand('copy'); } catch (_) {}
-      ta.remove(); showToast(`✓ ${label} copié`);
+      ta.remove();
+      showToast(`✓ ${label} copié`);
     }
   }
   function esc(s) { return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
-  function frameUrl(idx) { return `frames/frame_${String(idx + 1).padStart(3, '0')}.webp?v=17`; }
-  function mod(n, m) { return ((n % m) + m) % m; }
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function smoothstep(t) { const x = clamp01(t); return x * x * (3 - 2 * x); }
-  function shortestRotDelta(from, to) {
-    let d = mod(to, ROT_COUNT) - mod(from, ROT_COUNT);
-    if (d > ROT_COUNT / 2) d -= ROT_COUNT;
-    if (d < -ROT_COUNT / 2) d += ROT_COUNT;
-    return d;
+
+  function triggerShutterFlash() {
+    if (!shutterFlash) return;
+    shutterFlash.classList.remove('fire');
+    void shutterFlash.offsetWidth;
+    shutterFlash.classList.add('fire');
   }
 
-  function getPhoneOrigin() {
-    const r = canvasShell.getBoundingClientRect();
-    const x = (r.left + r.width * 0.405) / Math.max(1, window.innerWidth);
-    const y = (r.top + r.height * 0.485) / Math.max(1, window.innerHeight);
-    return { x, y, cx: x * window.innerWidth, cy: y * window.innerHeight };
+  /* Projection précise d'un point (vx, vy) de la vidéo 16:9 en object-fit: cover */
+  function videoPointToViewport(vx, vy) {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const videoAspect = 16 / 9;
+    const screenAspect = vw / Math.max(1, vh);
+    const isMobile = vw <= 820;
+    const objPosX = 0.54;
+    const objPosY = isMobile ? 0.22 : 0.44;
+    let renderW, renderH;
+    if (screenAspect > videoAspect) { renderW = vw; renderH = vw / videoAspect; }
+    else { renderH = vh; renderW = vh * videoAspect; }
+    const offsetX = (vw - renderW) * objPosX;
+    const offsetY = (vh - renderH) * objPosY;
+    return { px: offsetX + vx * renderW, py: offsetY + vy * renderH };
   }
 
-  /* ==================== CONSTRUCTION DU CV 3D ÉPARPILLÉ ==================== */
-  function buildCVNodes() {
+  /* ==================== CARTES COMPACTES ==================== */
+  function renderCardHtml(card) {
+    const tags = card.tags ? `<div class="cv-tags">${card.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : '';
+    const langs = card.langs
+      ? card.langs.map((l) => `<div class="lang-row"><div class="lang-top"><span>${esc(l.name)}</span><span>${esc(l.level)}</span></div><div class="lang-bar"><div class="lang-fill" style="width:${l.pct}%"></div></div></div>`).join('')
+      : '';
+    const award = card.award ? `<span class="award-badge">${esc(card.award)}</span>` : '';
+    const links = card.links
+      ? `<div class="card-link-row">${card.links.map((lk) => `<a class="card-link-btn" href="${esc(lk.url)}" target="_blank" rel="noopener noreferrer">${esc(lk.label)}</a>`).join('')}</div>`
+      : '';
+    const more = card.more ? `<span class="cv-more">${esc(card.more)}</span>` : '';
+    return `
+      ${card.eyebrow ? `<span class="eyebrow">${esc(card.eyebrow)}</span>` : ''}
+      <h3>${esc(card.title)}</h3>
+      ${card.meta ? `<div class="cv-meta">${esc(card.meta)}</div>` : ''}
+      ${card.text ? `<p>${esc(card.text)}</p>` : ''}
+      ${award}${tags}${langs}${links}${more}
+    `;
+  }
+
+  function buildCVGroups() {
     cvSpace.innerHTML = '';
-    cvDomNodes = CV_NODES.map((cfg, idx) => {
-      const el = document.createElement('article');
-      el.className = `cv-node${cfg.heroSculpt ? ' hero-sculpt' : ''}${cfg.dark ? ' dark' : ''}${cfg.pill ? ' pill' : ''}${cfg.detail ? ' clickable' : ''}`;
-      if (cfg.w) el.style.setProperty('--w', cfg.w);
-      el.innerHTML = cfg.html;
-      if (cfg.detail) {
-        el.addEventListener('click', () => openDetail(cfg.detail));
-      }
-      cvSpace.appendChild(el);
-      return { el, cfg, idx };
+    groupNodes = CV_GROUPS.map((grp) => {
+      const wrap = document.createElement('section');
+      wrap.className = 'cv-group';
+      wrap.id = grp.id;
+      const head = document.createElement('div');
+      head.className = 'cv-group-head';
+      head.innerHTML = `<span class="eyebrow">${esc(grp.eyebrow)}</span><h2>${esc(grp.title)}</h2><p>${esc(grp.desc)}</p>`;
+      wrap.appendChild(head);
+      const list = document.createElement('div');
+      list.className = 'cv-grid-2';
+      grp.cards.forEach((c) => {
+        const el = document.createElement('article');
+        el.className = `cv-card${c.detail ? ' clickable' : ''}`;
+        el.innerHTML = renderCardHtml(c);
+        if (c.detail) el.addEventListener('click', (e) => { if (!e.target.closest('a')) openDetail(c.detail); });
+        list.appendChild(el);
+      });
+      wrap.appendChild(list);
+      cvSpace.appendChild(wrap);
+      return { el: wrap, cfg: grp };
     });
   }
 
-  function updateCVNodes(p, timeSec) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const isMobile = w <= 1160;
-
-    cvDomNodes.forEach(({ el, cfg, idx }) => {
-      let vis = 0;
-      if (p >= cfg.start && p <= cfg.end) {
-        if (p < cfg.peakStart) vis = smoothstep((p - cfg.start) / Math.max(0.001, cfg.peakStart - cfg.start));
-        else if (p <= cfg.peakEnd) vis = 1;
-        else vis = 1 - smoothstep((p - cfg.peakEnd) / Math.max(0.001, cfg.end - cfg.peakEnd));
-      }
-      if (vis <= 0.008) {
-        el.style.opacity = '0';
-        el.classList.remove('interactive');
+  function updateCVGroups(p, atTop) {
+    const isMobile = window.innerWidth <= 820;
+    groupNodes.forEach(({ el, cfg }) => {
+      if (atTop) {
+        if (el.style.opacity !== '0') { el.style.opacity = '0'; el.classList.remove('interactive'); }
         return;
       }
-
-      // Position de base adaptée Desktop / Mobile (jamais sur le visage du personnage)
-      const side = cfg.x < 0 ? -1 : 1;
-      const baseX = isMobile
-        ? w * 0.5 + side * Math.min(w * 0.27, 155)
-        : w * 0.5 + cfg.x * Math.min(w, 1460);
-      const baseY = h * 0.5 + cfg.y * Math.min(h, 820);
-
-      // Glissement de profondeur au scroll + lévitation douce + parallaxe souris
-      const drift = (p - (cfg.peakStart + cfg.peakEnd) * 0.5) * -90;
-      const floatY = Math.sin(timeSec * 1.45 + idx * 1.1) * 5 * vis;
-      const parX = (smoothMouseX - 0.5) * -22 * vis;
-      const parY = (smoothMouseY - 0.5) * -14 * vis;
-
-      const scale = 0.84 + 0.16 * vis;
-      const ry = (isMobile ? 0 : cfg.ry) * vis + (smoothMouseX - 0.5) * -8;
-      const rx = (smoothMouseY - 0.5) * 6;
-
+      let vis = 0;
+      const effEnd = (isMobile && cfg.id === 'group-skills') ? 0.96 : cfg.end;
+      const effPeakEnd = (isMobile && cfg.id === 'group-skills') ? 0.95 : cfg.peakEnd;
+      if (p >= cfg.start && p <= effEnd) {
+        if (p < cfg.peakStart) vis = smoothstep((p - cfg.start) / Math.max(0.001, cfg.peakStart - cfg.start));
+        else if (p <= effPeakEnd) vis = 1;
+        else vis = 1 - smoothstep((p - effPeakEnd) / Math.max(0.001, effEnd - effPeakEnd));
+      }
+      if (vis <= 0.01) {
+        if (el.style.opacity !== '0') { el.style.opacity = '0'; el.classList.remove('interactive'); }
+        return;
+      }
       el.style.opacity = vis.toFixed(3);
-      el.style.transform = `translate3d(${(baseX + parX).toFixed(1)}px, ${(baseY + drift + floatY + parY).toFixed(1)}px, ${(cfg.z * vis).toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(3)}) rotateY(${ry.toFixed(1)}deg) rotateX(${rx.toFixed(1)}deg)`;
-      el.classList.toggle('interactive', vis > 0.55);
+      el.style.transform = isMobile
+        ? `translate3d(0, ${((1 - vis) * 18).toFixed(1)}px, 0)`
+        : `translate3d(${((vis - 1) * 20).toFixed(1)}px, -50%, 0)`;
+      el.classList.toggle('interactive', vis > 0.35);
     });
   }
 
-  /* ==================== COORDONNÉES HOLOGRAPHIQUES (TÉLÉPHONE) ==================== */
+  /* ==================== CONSTELLATION DE CONTACTS AUTOUR DU TÉLÉPHONE ==================== */
   function getContactItems() {
     const num1Digits = (contacts.phone || '').replace(/\D/g, '');
     const tel1 = (contacts.phone || '').replace(/[^\d+]/g, '');
     const tel2 = (contacts.phone2 || '').replace(/[^\d+]/g, '');
 
+    // Positions normalisées (dx, dy autour du centre du téléphone levé ou zones propres autour)
+    // Angles soigneusement choisis pour laisser le visage & le téléphone 100% visibles !
     return [
-      // Arc gauche (5 cartes)
-      { key: 'linkedin',  label: 'LinkedIn',  value: 'ramzi-chikhi',      href: contacts.linkedin,                       color: 'linear-gradient(135deg,#0A66C2,#004182)', side: -1 },
-      { key: 'instagram', label: 'Instagram', value: '@art__stronomie',   href: contacts.instagram,                      color: 'linear-gradient(135deg,#f58529,#dd2a7b,#8134af)', side: -1 },
-      { key: 'facebook',  label: 'Facebook',  value: 'Ramzi Chikhi',      href: contacts.facebook,                       color: 'linear-gradient(135deg,#1877F2,#0d4ea6)', side: -1 },
-      { key: 'whatsapp',  label: 'WhatsApp',  value: contacts.phone,      href: `https://wa.me/${num1Digits}`,           color: 'linear-gradient(135deg,#25D366,#128C7E)', side: -1 },
-      { key: 'snapchat',  label: 'Snapchat',  value: 'Ramsey Rhm',        href: contacts.snapchat,                       color: 'linear-gradient(135deg,#FFFC00,#e6c800); color:#1a1a1a', side: -1 },
-      // Arc droit (6 cartes : Email, Tél 1, Tél 2, Telegram + Presse / Web)
-      { key: 'email',     label: 'Email',     value: contacts.email,      href: `mailto:${contacts.email}`,              color: 'linear-gradient(135deg,#ea580c,#c2410c)', side: 1 },
-      { key: 'phone',     label: 'Tél 1',     value: contacts.phone,      href: `tel:${tel1}`,                           color: 'linear-gradient(135deg,#16a34a,#059669)', side: 1 },
-      { key: 'phone',     label: 'Tél 2',     value: contacts.phone2,     href: `tel:${tel2}`,                           color: 'linear-gradient(135deg,#0d9488,#0f766e)', side: 1 },
-      { key: 'telegram',  label: 'Telegram',  value: contacts.phone,      href: `https://t.me/+${num1Digits}`,           color: 'linear-gradient(135deg,#229ED9,#0088cc)', side: 1 },
-      { key: 'press',     label: 'Presse · El Moudjahid', value: contacts.press1, href: contacts.press1,                 color: 'linear-gradient(135deg,#c6913d,#754d16)', side: 1 },
-      { key: 'website',   label: 'Web · UMMTO', value: contacts.press2,   href: contacts.press2,                         color: 'linear-gradient(135deg,#334155,#1e293b)', side: 1 },
-      { key: 'press',     label: 'Web · LWASTJ 15', value: contacts.press3, href: contacts.press3,                      color: 'linear-gradient(135deg,#0284c7,#1e3a8a)', side: 1 }
-    ].filter((c) => c.value && c.value.trim().length > 0 && c.href && c.href.trim().length > 0);
+      // Arc orbital DROIT / HAUT / BAS autour du téléphone (vx=0.64, vy=0.37)
+      { key: 'instagram', label: 'Instagram', value: '@art__stronomie', href: contacts.instagram, color: 'linear-gradient(135deg,#f58529,#dd2a7b,#8134af)', angle: -62, r: 1.02 },
+      { key: 'linkedin',  label: 'LinkedIn',  value: 'ramzi-chikhi',    href: contacts.linkedin,  color: 'linear-gradient(135deg,#0A66C2,#004182)', angle: -30, r: 1.15 },
+      { key: 'whatsapp',  label: 'WhatsApp',  value: contacts.phone,    href: `https://wa.me/${num1Digits}`, color: 'linear-gradient(135deg,#25D366,#128C7E)', angle: 0, r: 1.08 },
+      { key: 'telegram',  label: 'Telegram',  value: contacts.phone,    href: `https://t.me/+${num1Digits}`, color: 'linear-gradient(135deg,#229ED9,#0088cc)', angle: 30, r: 1.15 },
+      { key: 'facebook',  label: 'Facebook',  value: 'Ramzi Chikhi',    href: contacts.facebook,  color: 'linear-gradient(135deg,#1877F2,#0d4ea6)', angle: 60, r: 1.05 },
+      { key: 'snapchat',  label: 'Snapchat',  value: 'Ramsey Rhm',      href: contacts.snapchat,  color: 'linear-gradient(135deg,#FFFC00,#e6c800); color:#1a1a1a', angle: 92, r: 1.02 },
+      // Arc GAUCHE dégagé (au-dessus/à côté du laptop, sans toucher le visage !)
+      { key: 'email',     label: 'Email',     value: contacts.email,    href: `mailto:${contacts.email}`, color: 'linear-gradient(135deg,#ea580c,#c2410c)', angle: 168, r: 1.35 },
+      { key: 'phone',     label: 'Tél 1',     value: contacts.phone,    href: `tel:${tel1}`,      color: 'linear-gradient(135deg,#16a34a,#059669)', angle: 190, r: 1.38 },
+      { key: 'phone',     label: 'Tél 2',     value: contacts.phone2,   href: `tel:${tel2}`,      color: 'linear-gradient(135deg,#0d9488,#0f766e)', angle: 212, r: 1.32 },
+      { key: 'press',     label: 'El Moudjahid', value: 'Article 2022', href: contacts.press1,    color: 'linear-gradient(135deg,#c6913d,#754d16)', angle: 146, r: 1.32 },
+      { key: 'website',   label: 'UMMTO',     value: 'ummto.dz',        href: contacts.press2,    color: 'linear-gradient(135deg,#475569,#1e293b)', angle: 128, r: 1.24 },
+      { key: 'press',     label: 'LWASTJ 15', value: 'lwastj15.vercel', href: contacts.press3,    color: 'linear-gradient(135deg,#0284c7,#1e3a8a)', angle: 232, r: 1.18 }
+    ].filter((c) => c.value && c.href && c.href.trim().length > 0);
   }
 
   function buildVCard() {
     const clean1 = (contacts.phone || '').replace(/[^\d+]/g, '');
     const clean2 = (contacts.phone2 || '').replace(/[^\d+]/g, '');
-    const lines = [
+    return [
       'BEGIN:VCARD',
       'VERSION:3.0',
       `FN:${contacts.fullName || 'CHIKHI Ramzi'}`,
-      'TITLE:Electromecanicien & Formateur',
+      'TITLE:Electromecanicien & Formateur Soroban, Robotique & Astronomie',
       clean1 ? `TEL;TYPE=CELL:${clean1}` : '',
       clean2 ? `TEL;TYPE=CELL:${clean2}` : '',
       contacts.email ? `EMAIL:${contacts.email}` : '',
@@ -545,8 +657,7 @@
       'ADR;TYPE=HOME:;;Boukhalfa, Tizi-Ouzou;;;Algerie',
       `NOTE:Instagram: ${contacts.instagram || ''} | Facebook: ${contacts.facebook || ''} | Snapchat: ${contacts.snapchat || ''} | LWASTJ: ${contacts.press3 || ''}`,
       'END:VCARD'
-    ].filter(Boolean);
-    return lines.join('\r\n');
+    ].filter(Boolean).join('\r\n');
   }
 
   function renderClosingQR() {
@@ -555,7 +666,7 @@
       window.QRCodeLib.toCanvas(
         qrCanvas,
         buildVCard(),
-        { width: 244, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#111827', light: '#fffdf7' } },
+        { width: 200, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#111827', light: '#fffdf7' } },
         () => {}
       );
     }
@@ -577,9 +688,8 @@
   function downloadQRPng() {
     const qrCanvas = document.getElementById('closingQrCanvas');
     if (!qrCanvas) return;
-    const url = qrCanvas.toDataURL('image/png');
     const a = document.createElement('a');
-    a.href = url;
+    a.href = qrCanvas.toDataURL('image/png');
     a.download = 'QR-CHIKHI-Ramzi.png';
     document.body.appendChild(a);
     a.click();
@@ -587,17 +697,19 @@
     showToast('✓ QR Code (.png) téléchargé !');
   }
 
-  const btnDownloadVcf = document.getElementById('btnDownloadVcf');
-  if (btnDownloadVcf) btnDownloadVcf.addEventListener('click', downloadVCard);
+  ['btnDownloadVcf', 'btnHeroVcf'].forEach((id) => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener('click', downloadVCard);
+  });
   const btnDownloadQr = document.getElementById('btnDownloadQr');
   if (btnDownloadQr) btnDownloadQr.addEventListener('click', downloadQRPng);
 
   function renderHoloContacts() {
     brandName.textContent = contacts.fullName || 'CHIKHI Ramzi';
-    if (cameraHotspot) {
-      cameraHotspot.href = contacts.gallery || contacts.instagram || 'https://www.instagram.com/art__stronomie/';
-    }
+    if (cameraHotspot) cameraHotspot.href = contacts.gallery || contacts.instagram || 'https://www.instagram.com/art__stronomie/';
+    if (moonPortal) moonPortal.href = contacts.instagram || 'https://www.instagram.com/art__stronomie/';
     renderClosingQR();
+
     holoContainer.innerHTML = '';
     chipNodes = getContactItems().map((item, idx) => {
       const a = document.createElement('a');
@@ -610,7 +722,8 @@
         <button type="button" class="holo-copy" title="Copier ${esc(item.label)}">⧉</button>
       `;
       a.querySelector('.holo-copy').addEventListener('click', (e) => {
-        e.preventDefault(); e.stopPropagation();
+        e.preventDefault();
+        e.stopPropagation();
         copyText(item.href.startsWith('http') ? item.href : item.value, item.label);
       });
       holoContainer.appendChild(a);
@@ -618,43 +731,62 @@
     });
   }
 
-  function updateHoloPositions(holoAmount, timeSec) {
-    const w = window.innerWidth, h = window.innerHeight;
-    const isMobile = w <= 1160;
-    const origin = getPhoneOrigin();
+  /* Éparpille les icônes AUTOUR du téléphone levé (vx=0.64, vy=0.37) */
+  function updateScatteredContacts(showAmount, timeSec) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const isMobile = w <= 820;
+    const phone = videoPointToViewport(0.64, 0.37);
 
-    [-1, 1].forEach((side) => {
-      const list = chipNodes.filter((n) => n.item.side === side);
-      const count = list.length;
-      list.forEach((node, i) => {
-        const delay = i * 0.05;
-        const local = smoothstep((holoAmount - delay) / Math.max(0.25, 1 - count * 0.05));
-        const frac = count > 1 ? i / (count - 1) : 0.5;
-        const arcY = (frac - 0.5) * (isMobile ? Math.min(h * 0.62, 410) : Math.min(h * 0.70, 520));
-        const curve = Math.sin(frac * Math.PI);
+    // Rayon orbital adaptatif
+    const baseRx = Math.min(w * 0.22, 260);
+    const baseRy = Math.min(h * 0.26, 195);
 
-        const targetX = isMobile
-          ? (side === -1 ? Math.max(76, w * 0.21) : Math.min(w - 76, w * 0.79))
-          : w * 0.5 + side * (Math.min(w * 0.34, 410) + curve * 52);
-        const targetY = h * 0.5 + arcY;
+    chipNodes.forEach(({ el, item, idx }) => {
+      if (showAmount <= 0.01) {
+        if (el.style.opacity !== '0') {
+          el.style.opacity = '0';
+          el.classList.remove('interactive');
+        }
+        return;
+      }
 
-        const floatY = Math.sin(timeSec * 1.9 + node.idx * 0.9) * 5 * local;
-        const parX = (smoothMouseX - 0.5) * (side * 10 - 16) * local;
-        const parY = (smoothMouseY - 0.5) * -12 * local;
+      // Déploiement en éventail échelonné : sort du téléphone puis revient dedans !
+      const delay = idx * 0.032;
+      const local = smoothstep((showAmount - delay) / Math.max(0.32, 1 - chipNodes.length * 0.032));
 
-        const x = origin.cx + (targetX - origin.cx) * local + parX;
-        const y = origin.cy + (targetY - origin.cy) * local + floatY + parY;
-        const scale = 0.2 + 0.8 * local;
-        const rotY = side * (isMobile ? -5 : -13) * local + (1 - local) * side * 38;
+      let tx, ty;
+      if (isMobile) {
+        // Sur mobile : grille propre en bas d'écran autour du bas de la scène
+        const col = idx % 3;
+        const row = Math.floor(idx / 3);
+        tx = w * (0.19 + col * 0.31);
+        ty = h - 78 - (3 - row) * 44;
+      } else {
+        const rad = (item.angle * Math.PI) / 180;
+        const rawX = phone.px + Math.cos(rad) * baseRx * item.r;
+        const rawY = phone.py + Math.sin(rad) * baseRy * item.r;
+        // Clamp propre dans la fenêtre pour ne rien couper sur les bords
+        tx = Math.max(96, Math.min(w - 96, rawX));
+        ty = Math.max(76, Math.min(h - 76, rawY));
+      }
 
-        node.el.style.opacity = local.toFixed(3);
-        node.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${(local * 44).toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(3)}) rotateY(${rotY.toFixed(1)}deg)`;
-        node.el.classList.toggle('interactive', local > 0.6);
-      });
+      const floatX = Math.sin(timeSec * 1.4 + idx * 0.9) * 5 * local;
+      const floatY = Math.cos(timeSec * 1.7 + idx * 1.1) * 6 * local;
+      const parX = (smoothMouseX - 0.5) * -18 * local;
+      const parY = (mouseYNorm - 0.5) * -12 * local;
+
+      const x = phone.px + (tx - phone.px) * local + floatX + parX;
+      const y = phone.py + (ty - phone.py) * local + floatY + parY;
+      const scale = 0.25 + 0.75 * local;
+
+      el.style.opacity = local.toFixed(3);
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+      el.classList.toggle('interactive', local > 0.55);
     });
   }
 
-  /* ==================== MODALES ==================== */
+  /* ==================== MODALES (DÉTAIL & ADMIN "MES COORDONNÉES WEBGL") ==================== */
   function openDetail(d) {
     document.getElementById('detailEyebrow').textContent = d.eyebrow || '';
     document.getElementById('detailTitle').textContent = d.title || '';
@@ -669,14 +801,8 @@
   document.getElementById('btnCloseDetail').addEventListener('click', () => detailBackdrop.classList.remove('open'));
   detailBackdrop.addEventListener('click', (e) => { if (e.target === detailBackdrop) detailBackdrop.classList.remove('open'); });
 
-  /* ==================== ACCÈS ADMIN PRIVÉ (BOUTON ÉDITER RETIRÉ) ====================
-     Accès réservé via : URL ?admin=1  OU  Ctrl+Shift+E  OU  triple-clic sur ton nom.
-     Protégé par le code PIN propriétaire (vérifié en SHA-256).
-     NOTE : pour une modification publique permanente visible par tous les visiteurs,
-     seul un push sur ton dépôt GitHub privé (ramziRhM/CV) peut réécrire le site en ligne. */
   const ADMIN_PIN_HASH = '85d6385b945c0d602103db39b0b654b2af93b5127938e26a959c123f0789b948';
   let adminUnlocked = false;
-
   async function sha256Hex(text) {
     if (window.crypto && window.crypto.subtle) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -684,88 +810,65 @@
     }
     return '';
   }
-
   async function requestAdminEdit() {
     if (!adminUnlocked) {
       const entered = window.prompt('Accès propriétaire — Entrez votre code PIN :');
       if (entered === null) return;
       const h = await sha256Hex(entered.trim());
-      if (h !== ADMIN_PIN_HASH) {
-        showToast('⛔ Accès refusé — réservé au propriétaire');
-        return;
-      }
+      if (h !== ADMIN_PIN_HASH) { showToast('⛔ Accès refusé — réservé au propriétaire'); return; }
       adminUnlocked = true;
     }
     openEdit();
   }
-
   function openEdit() {
     Object.keys(DEFAULT_CONTACTS).forEach((k) => { if (contactsForm.elements[k]) contactsForm.elements[k].value = contacts[k] || ''; });
     editBackdrop.classList.add('open');
   }
-
-  const btnEditLegacy = document.getElementById('btnEditContacts');
-  if (btnEditLegacy) btnEditLegacy.addEventListener('click', requestAdminEdit);
   document.getElementById('btnCloseEdit').addEventListener('click', () => editBackdrop.classList.remove('open'));
   editBackdrop.addEventListener('click', (e) => { if (e.target === editBackdrop) editBackdrop.classList.remove('open'); });
 
   const btnCopyConfig = document.getElementById('btnCopyConfig');
   if (btnCopyConfig) {
-    btnCopyConfig.addEventListener('click', () => {
-      const snippet = `const DEFAULT_CONTACTS = ${JSON.stringify(contacts, null, 2)};`;
-      copyText(snippet, 'Config GitHub copiée');
-    });
+    btnCopyConfig.addEventListener('click', () => copyText(`const DEFAULT_CONTACTS = ${JSON.stringify(contacts, null, 2)};`, 'Config GitHub copiée'));
   }
 
-  // Triple-clic sur le nom en haut à gauche -> accès propriétaire discret
   let brandClicks = 0, brandClickTimer = null;
   document.querySelector('.hud-brand').addEventListener('click', (e) => {
     brandClicks++;
     clearTimeout(brandClickTimer);
     brandClickTimer = setTimeout(() => { brandClicks = 0; }, 650);
-    if (brandClicks >= 3) {
-      e.stopPropagation();
-      brandClicks = 0;
-      requestAdminEdit();
-    }
+    if (brandClicks >= 3) { e.stopPropagation(); brandClicks = 0; requestAdminEdit(); }
   });
 
-  // Flash photo discret au clic sur l'appareil photo du personnage
   if (cameraHotspot) {
     cameraHotspot.addEventListener('click', () => {
-      if (shutterFlash) {
-        shutterFlash.classList.remove('fire');
-        void shutterFlash.offsetWidth;
-        shutterFlash.classList.add('fire');
-      }
-      showToast('📸 Ouverture de mes belles prises…');
+      triggerShutterFlash();
+      showToast('📸 Ouverture de @art__stronomie…');
     });
   }
 
-  // Raccourci clavier secret : Ctrl + Shift + E
   window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') {
-      e.preventDefault();
-      requestAdminEdit();
-    }
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); requestAdminEdit(); }
+    if (e.key === 'Escape') { detailBackdrop.classList.remove('open'); editBackdrop.classList.remove('open'); }
   });
+  if (new URLSearchParams(window.location.search).get('admin') === '1') setTimeout(requestAdminEdit, 450);
 
-  // Détection ?admin=1 dans l'URL
-  if (new URLSearchParams(window.location.search).get('admin') === '1') {
-    setTimeout(requestAdminEdit, 450);
-  }
   contactsForm.addEventListener('submit', (e) => {
     e.preventDefault();
     for (const [k, v] of new FormData(e.target).entries()) contacts[k] = String(v).trim();
-    saveContacts(); renderHoloContacts(); editBackdrop.classList.remove('open');
-    showToast('✓ Coordonnées WebGL mises à jour !');
+    saveContacts();
+    renderHoloContacts();
+    editBackdrop.classList.remove('open');
+    showToast('✓ Coordonnées mises à jour !');
   });
   document.getElementById('btnResetContacts').addEventListener('click', () => {
-    contacts = { ...DEFAULT_CONTACTS }; saveContacts(); renderHoloContacts(); openEdit();
+    contacts = { ...DEFAULT_CONTACTS };
+    saveContacts();
+    renderHoloContacts();
+    openEdit();
     showToast('Coordonnées réinitialisées');
   });
 
-  /* Navigation par chapitres */
   document.addEventListener('click', (e) => {
     const jump = e.target.closest('[data-jump]');
     if (!jump) return;
@@ -774,214 +877,165 @@
     window.scrollTo({ top: maxScroll * ratio, behavior: 'smooth' });
   });
 
-  /* ==================== REDIMENSIONNEMENT & PRÉCHARGEMENT ==================== */
-  function resizeAll() {
-    const cssSize = Math.min(window.innerWidth, window.innerHeight, FRAME_SIZE);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const buf = Math.min(FRAME_SIZE, Math.round(cssSize * dpr));
-    if (canvas.width !== buf || canvas.height !== buf) { canvas.width = buf; canvas.height = buf; lastBlendKey = ''; }
-    cosmicSky.resize();
-    webgl.resize();
-  }
-  resizeAll();
-  window.addEventListener('resize', resizeAll, { passive: true });
-
-  async function loadSingleFrame(idx) {
-    const img = new Image();
-    img.decoding = 'async';
-    img.src = frameUrl(idx);
-    await new Promise((r) => { img.onload = r; img.onerror = r; });
-    if (typeof img.decode === 'function') { try { await img.decode(); } catch (_) {} }
-    images[idx] = img;
-    loadedCount++;
-    const pct = Math.round((loadedCount / TOTAL_FRAMES) * 100);
-    preloadText.textContent = `${loadedCount} / ${TOTAL_FRAMES} images WebP`;
-    preloadFill.style.width = `${pct}%`;
-    preloadPct.textContent = `${pct}%`;
-    if (idx === 0 && img.complete && img.naturalWidth > 0) drawFrame(0);
-  }
-  async function preloadAllFrames() {
-    await loadSingleFrame(0);
-    const BATCH = 12;
-    for (let i = 1; i < TOTAL_FRAMES; i += BATCH) {
-      const jobs = [];
-      for (let j = i; j < Math.min(TOTAL_FRAMES, i + BATCH); j++) jobs.push(loadSingleFrame(j));
-      await Promise.all(jobs);
+  /* ==================== SOURIS & GSAP ScrollTrigger (scrub: 0.5) ==================== */
+  window.addEventListener('mousemove', (e) => {
+    targetMouseX = clamp01(e.clientX / Math.max(1, window.innerWidth));
+    mouseYNorm = clamp01(e.clientY / Math.max(1, window.innerHeight));
+  }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches[0]) {
+      targetMouseX = clamp01(e.touches[0].clientX / Math.max(1, window.innerWidth));
+      mouseYNorm = clamp01(e.touches[0].clientY / Math.max(1, window.innerHeight));
     }
-    ready = true;
-    preloader.classList.add('hidden');
-  }
+  }, { passive: true });
 
-  function drawFrame(idx) {
-    const img = images[Math.max(0, Math.min(TOTAL_FRAMES - 1, idx))];
-    if (!img || !img.complete || !img.naturalWidth) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = 1;
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    lastBlendKey = `${idx}`;
-  }
-  function drawBlended(a, b, t) {
-    const sa = Math.max(0, Math.min(TOTAL_FRAMES - 1, a));
-    const sb = Math.max(0, Math.min(TOTAL_FRAMES - 1, b));
-    const cl = clamp01(t);
-    const key = cl < 0.04 ? `${sa}` : cl > 0.96 ? `${sb}` : `${sa}:${sb}:${Math.round(cl * 20)}`;
-    if (key === lastBlendKey) return;
-    const imgA = images[sa];
-    if (!imgA || !imgA.complete || !imgA.naturalWidth) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = 1;
-    ctx.drawImage(imgA, 0, 0, canvas.width, canvas.height);
-    if (cl >= 0.04 && cl <= 0.96 && sb !== sa) {
-      const imgB = images[sb];
-      if (imgB && imgB.complete && imgB.naturalWidth) {
-        ctx.globalAlpha = cl;
-        ctx.drawImage(imgB, 0, 0, canvas.width, canvas.height);
-        ctx.globalAlpha = 1;
-      }
-    }
-    lastBlendKey = key;
-  }
-
-  /* ==================== ÉVÉNEMENTS ==================== */
-  function updatePointer(x, y) {
-    pointerXNorm = clamp01(x / Math.max(1, window.innerWidth));
-    pointerYNorm = clamp01(y / Math.max(1, window.innerHeight));
-    targetRotIdx = mod((0.5 - pointerXNorm) * 2 * (ROT_COUNT / 2), ROT_COUNT);
-  }
-  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') updatePointer(e.clientX, e.clientY); }, { passive: true });
-  window.addEventListener('touchmove', (e) => { if (e.touches[0] && targetScroll < P_RETURN_FRONT) updatePointer(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-  window.addEventListener('touchstart', (e) => { if (e.touches[0] && targetScroll < P_RETURN_FRONT) updatePointer(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { detailBackdrop.classList.remove('open'); editBackdrop.classList.remove('open'); } });
-
-  function updateScrollTarget() {
+  let gsapActive = false;
+  function readNativeProgress() {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    targetScroll = clamp01(window.scrollY / maxScroll);
+    return clamp01(window.scrollY / maxScroll);
   }
-  window.addEventListener('scroll', updateScrollTarget, { passive: true });
-  updateScrollTarget();
+  function initScrollTrigger() {
+    if (window.gsap && window.ScrollTrigger) {
+      gsapActive = true;
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      window.ScrollTrigger.create({
+        trigger: '#scrollTrack',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.5,
+        onUpdate: (self) => { targetProgress = clamp01(self.progress); }
+      });
+    } else {
+      window.addEventListener('scroll', () => { targetProgress = readNativeProgress(); }, { passive: true });
+    }
+    targetProgress = readNativeProgress();
+    smoothProgress = targetProgress;
+  }
 
-  /* ==================== BOUCLE 60/120 FPS ==================== */
-  function updateHUD(p) {
+  /* ==================== HUD ==================== */
+  function updateHUD(p, atTop) {
     scrollMeterFill.style.width = `${(p * 100).toFixed(1)}%`;
-    scrollHint.classList.toggle('fade', p > 0.03);
+    scrollHint.classList.toggle('fade', !atTop);
+    let ch = 0, label = 'Accueil';
+    if (atTop)                   { ch = 0; label = headReady ? 'Regard · Souris' : 'Accueil'; }
+    else if (p < T.CONTACTS_END) { ch = 1; label = 'Contacts'; }
+    else if (p < T.HALF)         { ch = 2; label = 'Canon 600D · Lune'; }
+    else if (p < T.MILITARY_END) { ch = 3; label = 'Militaire'; }
+    else if (p < T.ELECTRO_END)  { ch = 4; label = 'Électroméca'; }
+    else if (p < T.TRAINER_END)  { ch = 5; label = 'Formateur'; }
+    else                         { ch = 6; label = 'Profil & QR'; }
 
-    let ch = 0, label = '360° · Souris';
-    if (p < 0.14)      { ch = 0; label = '360° · Identité'; }
-    else if (p < 0.29) { ch = 1; label = 'Formation'; }
-    else if (p < 0.45) { ch = 2; label = 'Expérience'; }
-    else if (p < 0.68) { ch = 3; label = 'WebGL · Contacts'; }
-    else if (p < 0.79) { ch = 3; label = 'Rangement téléphone'; }
-    else if (p < 0.94) { ch = 4; label = 'Skills & Langues'; }
-    else               { ch = 5; label = 'Fin de visite'; }
-
+    const isMobile = window.innerWidth <= 820;
     phaseLabel.textContent = label;
-    navPills.forEach((b, i) => b.classList.toggle('active', i === Math.min(4, ch)));
+    navPills.forEach((b, i) => b.classList.toggle('active', i === ch));
     cDots.forEach((d, i) => d.classList.toggle('active', i === ch));
-    closingCard.classList.toggle('visible', p >= 0.94);
+    closingCard.classList.toggle('visible', !atTop && p >= (isMobile ? 0.96 : T.CLOSING_START));
   }
 
+  /* ==================== BOUCLE rAF ULTRA-FLUIDE ==================== */
   function tick(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     const timeSec = now * 0.001;
     lastTime = now;
+    if (flashCooldown > 0) flashCooldown -= dt;
 
-    smoothScroll += (targetScroll - smoothScroll) * (1 - Math.exp(-10 * dt));
-    if (Math.abs(targetScroll - smoothScroll) < 0.0001) smoothScroll = targetScroll;
-    smoothMouseX += (pointerXNorm - smoothMouseX) * (1 - Math.exp(-9 * dt));
-    smoothMouseY += (pointerYNorm - smoothMouseY) * (1 - Math.exp(-9 * dt));
+    if (!gsapActive) targetProgress = readNativeProgress();
 
-    const p = smoothScroll;
-    let fi = 0, bn = 0, ba = 0;
+    // Lissage fluide de la souris et du scroll
+    smoothMouseX += (targetMouseX - smoothMouseX) * (1 - Math.exp(-9 * dt));
+    smoothProgress += (targetProgress - smoothProgress) * (1 - Math.exp(-10 * dt));
+    if (Math.abs(targetProgress - smoothProgress) < 0.00015) smoothProgress = targetProgress;
 
-    if (p <= P_RETURN_FRONT) {
-      const blend = smoothstep(p / P_RETURN_FRONT);
-      const eff = mod(targetRotIdx + shortestRotDelta(targetRotIdx, 0) * blend, ROT_COUNT);
-      smoothRotIdx = mod(smoothRotIdx + shortestRotDelta(smoothRotIdx, eff) * (1 - Math.exp(-12 * dt)), ROT_COUNT);
-      const w = mod(smoothRotIdx, ROT_COUNT);
-      fi = Math.floor(w) % ROT_COUNT; bn = (fi + 1) % ROT_COUNT; ba = w - Math.floor(w);
-    } else if (p <= P_PHONE_FWD) {
-      smoothRotIdx = 0;
-      const ex = PHONE_START + ((p - P_RETURN_FRONT) / (P_PHONE_FWD - P_RETURN_FRONT)) * (PHONE_END - PHONE_START);
-      fi = Math.floor(ex); bn = Math.min(PHONE_END, fi + 1); ba = ex - fi;
-    } else if (p <= P_PHONE_HOLD) {
-      smoothRotIdx = 0; fi = PHONE_END;
-    } else if (p <= P_PHONE_BACK) {
-      smoothRotIdx = 0;
-      const ex = PHONE_END - ((p - P_PHONE_HOLD) / (P_PHONE_BACK - P_PHONE_HOLD)) * (PHONE_END - PHONE_START);
-      fi = Math.floor(ex); bn = Math.min(PHONE_END, fi + 1); ba = ex - fi;
+    const atTop = window.scrollY <= 20;
+    const p = smoothProgress;
+
+    // 1) Pilotage des 3 <video>
+    if (atTop) {
+      if (headReady && !headMissing && videoHead.readyState >= 2) {
+        videoHead.style.opacity = '1';
+        videoBureau.style.opacity = '0';
+        videoPorte.style.opacity = '0';
+        setVideoTime(videoHead, headReady, smoothMouseX * videoHead.duration);
+      } else {
+        videoHead.style.opacity = '0';
+        videoBureau.style.opacity = '1';
+        videoPorte.style.opacity = '0';
+        setVideoTime(videoBureau, bureauReady, 0);
+      }
+    } else if (p < T.HALF) {
+      videoHead.style.opacity = '0';
+      videoBureau.style.opacity = '1';
+      videoPorte.style.opacity = '0';
+      const pBureau = clamp01(p / T.HALF);
+      setVideoTime(videoBureau, bureauReady, pBureau * (videoBureau.duration || 10));
+      if (porteReady && videoPorte.currentTime > 0.05) setVideoTime(videoPorte, porteReady, 0);
+
+      if (bureauReady) {
+        if (lastBureauTime < 6.45 && videoBureau.currentTime >= 6.45 && flashCooldown <= 0) {
+          triggerShutterFlash();
+          flashCooldown = 1.6;
+        }
+        lastBureauTime = videoBureau.currentTime;
+      }
     } else {
-      // Téléphone rangé en poche ! Le personnage reste proprement de face pendant Skills & Langues
-      smoothRotIdx = 0; fi = PHONE_START;
+      videoHead.style.opacity = '0';
+      videoBureau.style.opacity = '0';
+      videoPorte.style.opacity = '1';
+      const pPorte = clamp01((p - T.HALF) / T.HALF);
+      setVideoTime(videoPorte, porteReady, pPorte * (videoPorte.duration || 10));
+      if (bureauReady && videoBureau.duration && Math.abs(videoBureau.currentTime - videoBureau.duration) > 0.15) {
+        setVideoTime(videoBureau, bureauReady, videoBureau.duration - 0.02);
+      }
     }
 
-    if (ready) drawBlended(fi, bn, ba);
+    // 2) Hero compact uniquement en haut de page
+    heroOverlay.style.opacity = atTop ? '1' : '0';
+    heroOverlay.style.transform = atTop ? 'translate3d(0,0,0)' : 'translate3d(0,14px,0)';
+    heroOverlay.style.visibility = atTop ? 'visible' : 'hidden';
+    if (heroInner) heroInner.style.pointerEvents = atTop ? 'auto' : 'none';
 
-    /* Déclenchement VERROUILLÉ À L'IMAGE EXACTE du retournement du téléphone :
-       - frame_190 (index 189) : début exact du retournement vers nous
-       - frame_197 (index 196) : écran face caméra -> déploiement complet des coordonnées & WebGL ! */
-    let targetWebgl = 0.08;
-    let targetHolo = 0;
+    // 3) CONTACTS ÉPARPILLÉS STRICTEMENT SYNCHRONISÉS SUR LE TÉLÉPHONE LEVÉ (1.15s -> 3.35s)
+    //    - < 1.15s : téléphone sur le bureau -> 0 icône
+    //    - 1.15s -> 1.65s : téléphone monte -> icônes surgissent du téléphone
+    //    - 1.65s -> 2.90s : téléphone totalement levé -> constellation active autour !
+    //    - 2.90s -> 3.35s : téléphone redescend -> icônes retournent dedans et disparaissent
+    const bt = bureauReady ? videoBureau.currentTime : 0;
+    let phoneTarget = 0;
+    if (!atTop && p < T.HALF && bt >= 1.15 && bt <= 3.35) {
+      if (bt < 1.65) phoneTarget = smoothstep((bt - 1.15) / 0.50);
+      else if (bt <= 2.90) phoneTarget = 1;
+      else phoneTarget = 1 - smoothstep((bt - 2.90) / 0.45);
+    }
+    smoothPhoneShow += (phoneTarget - smoothPhoneShow) * (1 - Math.exp(-12 * dt));
+    if (smoothPhoneShow < 0.004) smoothPhoneShow = 0;
+    updateScatteredContacts(smoothPhoneShow, timeSec);
 
-    if (fi >= 189) {
-      const k = smoothstep((fi + ba - 189) / 8);
-      targetHolo = k;
-      targetWebgl = 0.14 + 0.86 * k;
-    } else if (p >= 0.14 && p <= 0.94) {
-      targetWebgl = 0.16; // léger halo 3D ambiant pendant les chapitres CV
+    // 4) Hotspot Canon 600D STRICTEMENT quand l'appareil est levé (5.8s -> 7.4s)
+    if (cameraHotspot) {
+      const showCam = !atTop && p < T.HALF && bt >= 5.8 && bt <= 7.4;
+      cameraHotspot.classList.toggle('is-hidden', !showCam);
+      const camPt = videoPointToViewport(0.43, 0.435);
+      cameraHotspot.style.left = `${camPt.px.toFixed(1)}px`;
+      cameraHotspot.style.top = `${camPt.py.toFixed(1)}px`;
     }
 
-    // Coupe franche côté Expérience pour éviter tout chevauchement avec l'arrivée des contacts
-    const inPhoneFacing = targetHolo > 0.08;
-    if (inPhoneFacing) {
-      phaseLabel.textContent = 'WebGL · Contacts';
-      navPills.forEach((b, i) => b.classList.toggle('active', i === 3));
-      cDots.forEach((d, i) => d.classList.toggle('active', i === 3));
-    }
-
-    smoothHolo += (targetHolo - smoothHolo) * (1 - Math.exp(-8 * dt));
-    if (smoothHolo < 0.002) smoothHolo = 0;
-
-    // Ciel 3D nocturne WebGL (étoiles, nébuleuse, étoiles filantes, petites planètes)
-    cosmicSky.render(timeSec, smoothMouseX, smoothMouseY, p);
-
-    // Parallaxe 3D douce sur la Lune cliquable (lien vers les photos Instagram)
     if (moonPortal) {
-      const mx = (smoothMouseX - 0.5) * -22;
-      const my = (smoothMouseY - 0.5) * -14 + Math.sin(timeSec * 0.9) * 5;
+      const inAstro = !atTop && p >= T.CONTACTS_END && p < T.HALF;
+      moonPortal.classList.toggle('is-highlighted', inAstro);
+      const mx = (smoothMouseX - 0.5) * -10;
+      const my = (mouseYNorm - 0.5) * -6 + Math.sin(timeSec * 0.9) * 3;
       moonPortal.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
     }
 
-    // Suivi exact du bouton appareil photo sur le torse du personnage
-    if (cameraHotspot) {
-      // Visible uniquement quand le personnage est de face (rotation avant OU séquence téléphone)
-      const facingFrontRot = fi < 16 || fi > 108 || fi >= 124;
-      cameraHotspot.classList.toggle('is-hidden', !facingFrontRot);
-      // Interpolation douce entre la position plein-pied (56.2%, 46.8%) et le gros plan téléphone (61.5%, 67.5%)
-      const zoomT = fi <= 165 ? 0 : fi >= 198 ? 1 : smoothstep((fi - 165) / 33);
-      const camX = 56.2 + (61.5 - 56.2) * zoomT;
-      const camY = 46.8 + (67.5 - 46.8) * zoomT;
-      cameraHotspot.style.left = `${camX.toFixed(2)}%`;
-      cameraHotspot.style.top = `${camY.toFixed(2)}%`;
-    }
-
-    const origin = getPhoneOrigin();
-    webgl.render(timeSec, Math.max(smoothHolo, targetWebgl * 0.6), origin.x, origin.y, smoothMouseX, smoothMouseY);
-
-    updateHUD(p);
-    if (inPhoneFacing) {
-      phaseLabel.textContent = 'WebGL · Contacts';
-      navPills.forEach((b, i) => b.classList.toggle('active', i === 3));
-      cDots.forEach((d, i) => d.classList.toggle('active', i === 3));
-    }
-    updateCVNodes(p, timeSec);
-    updateHoloPositions(smoothHolo, timeSec);
+    updateHUD(p, atTop);
+    updateCVGroups(p, atTop);
 
     requestAnimationFrame(tick);
   }
 
   /* ==================== INIT ==================== */
-  buildCVNodes();
+  buildCVGroups();
   renderHoloContacts();
-  preloadAllFrames();
+  initScrollTrigger();
   requestAnimationFrame(tick);
 })();

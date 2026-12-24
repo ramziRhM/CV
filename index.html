@@ -1,66 +1,87 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>CHIKHI Ramzi — CV Portfolio 3D &amp; WebGL</title>
+  <title>CHIKHI Ramzi — Électromécanicien &amp; Formateur · Portfolio Interactif</title>
+  <meta name="description"
+    content="CHIKHI Ramzi — Électromécanicien · Formateur Soroban, Robotique &amp; Astronomie — Tizi-Ouzou, Algérie. Portfolio vidéo interactif piloté au survol et au scroll." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1b18'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='%2357d6e6' stroke-width='2.5'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23f4d89e' font-family='Georgia,serif' font-size='26' font-weight='bold'%3ECR%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="icon" type="image/webp" href="assets/ramzi-logo.webp" />
+  <link rel="stylesheet" href="styles.css?v=37" />
 </head>
+
 <body>
-  <!-- Préchargeur des 240 images WebP -->
-  <div class="preloader" id="preloader" role="status" aria-live="polite">
-    <div class="preloader-card">
-      <div class="preloader-ring"></div>
-      <h1>CHIKHI Ramzi · CV 3D</h1>
-      <p id="preloadText">0 / 240 images WebP</p>
-      <div class="progress-track">
-        <div class="progress-fill" id="preloadFill"></div>
+  <!-- Écran de chargement studio (remplace l'ancien préchargeur 240 images) -->
+  <div class="studio-loader" id="studioLoader" role="status" aria-live="polite">
+    <div class="loader-card">
+      <div class="loader-media">
+        <img src="assets/loading-studio.jpg" alt="Studio de CHIKHI Ramzi en chargement" />
       </div>
-      <span class="preload-pct" id="preloadPct">0%</span>
+      <div class="loader-info">
+        <span class="loader-eyebrow">Studio Interactif</span>
+        <h2>CHIKHI <em>Ramzi</em></h2>
+        <p id="loaderStatus">Chargement des vidéos…</p>
+        <div class="loader-track">
+          <div class="loader-fill" id="loaderFill"></div>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Barre supérieure de navigation 3D -->
+  <!-- Barre supérieure fine -->
   <header class="hud-top">
-    <div class="hud-brand" data-jump="0">
-      <span class="hud-dot"></span>
+    <div class="hud-brand" data-jump="0" title="Triple-clic : accès propriétaire">
+      <img src="assets/ramzi-logo.webp" alt="CR" class="hud-logo" />
       <span id="brandName">CHIKHI Ramzi</span>
     </div>
 
     <nav class="hud-nav" aria-label="Chapitres du CV">
-      <button class="nav-pill active" data-jump="0">360°</button>
-      <button class="nav-pill" data-jump="0.19">Formation</button>
-      <button class="nav-pill" data-jump="0.31">Expérience</button>
-      <button class="nav-pill accent" data-jump="0.56">Contacts</button>
-      <button class="nav-pill" data-jump="0.87">Skills &amp; Langues</button>
+      <button class="nav-pill active" data-jump="0">Accueil</button>
+      <button class="nav-pill" data-jump="0.115">Contacts</button>
+      <button class="nav-pill" data-jump="0.325">Astro / Photo</button>
+      <button class="nav-pill" data-jump="0.58">Militaire</button>
+      <button class="nav-pill" data-jump="0.70">Électroméca</button>
+      <button class="nav-pill" data-jump="0.85">Formateur</button>
+      <button class="nav-pill" data-jump="0.97">Profil &amp; QR</button>
     </nav>
 
     <div class="hud-actions">
-      <div class="hud-phase" id="phaseLabel">360° · Souris</div>
+      <div class="hud-phase" id="phaseLabel">Accueil</div>
     </div>
   </header>
 
-  <!-- Scène fixe plein écran -->
-  <div class="stage-fixed" id="stageFixed">
-    <!-- Ciel nocturne 3D WebGL (nébuleuse, 820 étoiles, étoiles filantes & petites planètes) -->
-    <canvas id="skyCanvas" class="sky-layer" aria-hidden="true"></canvas>
+  <!-- 3 balises <video> HTML5 superposées plein écran — MP4 HD 720p en priorité, WebM 720p en repli -->
+  <video id="video-head" class="video-layer" muted playsinline preload="auto" aria-hidden="true">
+    <source src="./assets/head-tracking.mp4" type="video/mp4" />
+    <source src="./assets/head-tracking.webm" type="video/webm" />
+  </video>
 
-    <!-- Lune 3D interactive cliquable -> photos de Lune sur Instagram @art__stronomie -->
-    <a
-      id="moonPortal"
-      class="moon-portal"
-      href="https://www.instagram.com/art__stronomie/"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Voir mes photos de Lune sur Instagram (@art__stronomie)"
-    >
+  <video id="video-bureau" class="video-layer" muted playsinline preload="auto" aria-hidden="true">
+    <source src="./assets/gestes-bureau.mp4" type="video/mp4" />
+    <source src="./assets/gestes-bureau.webm" type="video/webm" />
+  </video>
+
+  <video id="video-portemanteau" class="video-layer" muted playsinline preload="auto" aria-hidden="true">
+    <source src="./assets/gestes-portemanteau.mp4" type="video/mp4" />
+    <source src="./assets/gestes-portemanteau.webm" type="video/webm" />
+  </video>
+
+  <!-- Scène fixe (sans effet bleu WebGL, vignettes ultra-légères pour garder le personnage net) -->
+  <div class="stage-fixed" id="stageFixed">
+    <div class="studio-vignette" aria-hidden="true"></div>
+
+    <!-- Lune cliquable -> photos de Lune @art__stronomie -->
+    <a id="moonPortal" class="moon-portal" href="https://www.instagram.com/art__stronomie/" target="_blank"
+      rel="noopener noreferrer" aria-label="Voir mes photos de Lune sur Instagram (@art__stronomie)">
       <span class="moon-halo"></span>
       <span class="moon-orbit"></span>
       <span class="moon-sphere">
@@ -78,7 +99,6 @@
             </radialGradient>
           </defs>
           <circle cx="60" cy="60" r="56" fill="url(#moonGrad)" />
-          <!-- Cratères réalistes -->
           <circle cx="42" cy="36" r="10" fill="rgba(130,124,112,0.28)" />
           <circle cx="44" cy="38" r="7" fill="rgba(255,252,240,0.16)" />
           <circle cx="72" cy="48" r="13" fill="rgba(115,110,100,0.26)" />
@@ -96,39 +116,48 @@
       </span>
     </a>
 
-    <!-- Canvas 2D fixe centré (720×720 max, halo fondu dans le ciel WebGL) -->
-    <div class="canvas-shell" id="canvasShell">
-      <canvas id="characterCanvas" width="720" height="720"></canvas>
-      <!-- Bouton interactif positionné exactement sur l'appareil photo du personnage -->
-      <a
-        id="cameraHotspot"
-        class="camera-hotspot"
-        href="https://www.instagram.com/art__stronomie/"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Ouvrir mes belles prises photo sur Instagram (@art__stronomie)"
-      >
-        <span class="cam-ring"></span>
-        <span class="cam-label">
-          <strong>📸 Mes belles prises</strong>
-          <small>@art__stronomie ↗</small>
-        </span>
-      </a>
-    </div>
+    <!-- Hotspot interactif aligné sur le Canon 600D (@art__stronomie) -->
+    <a id="cameraHotspot" class="camera-hotspot is-hidden" href="https://www.instagram.com/art__stronomie/"
+      target="_blank" rel="noopener noreferrer" aria-label="Ouvrir mes belles prises photo sur Instagram (@art__stronomie)">
+      <span class="cam-ring"></span>
+      <span class="cam-label">
+        <strong>📸 Mes belles prises</strong>
+        <small>@art__stronomie ↗</small>
+      </span>
+    </a>
 
     <!-- Flash discret déclencheur photo -->
     <div class="shutter-flash" id="shutterFlash" aria-hidden="true"></div>
 
-    <!-- Couche WebGL (ondes holographiques + 360 particules orbitales 3D) -->
-    <canvas id="webglCanvas" class="webgl-layer" aria-hidden="true"></canvas>
+    <!-- HERO : Nom net et compact sur le bord gauche pour ne jamais masquer le personnage -->
+    <section class="hero-overlay" id="heroOverlay" aria-label="Présentation">
+      <div class="hero-inner">
+        <span class="hero-kicker">
+          <span class="kicker-dot"></span>
+          Portfolio Studio
+        </span>
+        <h1 class="hero-title" aria-label="CHIKHI Ramzi">
+          <span class="hero-last">CHIKHI</span>
+          <span class="hero-first">Ramzi</span>
+        </h1>
+        <p class="hero-subtitle">
+          Électromécanicien · Formateur Soroban, Robotique &amp; Astronomie — Tizi-Ouzou, Algérie
+        </p>
+        <div class="hero-cta-row">
+          <button class="hud-btn" data-jump="0.115">Contacts</button>
+          <button class="hud-btn ghost" data-jump="0.70">Parcours</button>
+          <button class="hud-btn ghost" id="btnHeroVcf">vCard</button>
+        </div>
+      </div>
+    </section>
 
-    <!-- Couche 3D de tout le CV éparpillé autour du personnage -->
+    <!-- Cartes compactes sur le bord gauche (ne masquent jamais le personnage ni les objets) -->
     <div class="cv-space" id="cvSpace"></div>
 
-    <!-- Coordonnées holographiques éjectées de l'écran du téléphone -->
+    <!-- Icônes / cartes contacts éparpillées autour du téléphone quand il est entièrement levé -->
     <div class="holo-contacts" id="holoContacts" aria-label="Coordonnées et réseaux sociaux"></div>
 
-    <!-- Carte signature de fin avec QR Code vCard scannable -->
+    <!-- Carte signature de fin avec QR Code vCard -->
     <aside class="closing-card" id="closingCard">
       <div class="closing-layout">
         <div class="closing-qr-box">
@@ -142,18 +171,18 @@
           <div class="closing-btns">
             <button class="hud-btn" id="btnDownloadVcf">Contact (.vcf)</button>
             <button class="hud-btn ghost" id="btnDownloadQr">QR (.png)</button>
-            <button class="hud-btn ghost" data-jump="0.56">Contacts</button>
-            <button class="hud-btn ghost" data-jump="0">360° ↑</button>
+            <button class="hud-btn ghost" data-jump="0.115">Contacts</button>
+            <button class="hud-btn ghost" data-jump="0">Accueil ↑</button>
           </div>
         </div>
       </div>
     </aside>
 
-    <!-- Bas de page : indice + jauge de chapitres -->
+    <!-- Bas de page discret -->
     <div class="hud-bottom">
       <div class="scroll-hint" id="scrollHint">
         <span class="scroll-mouse"></span>
-        <span>Scrollez pour explorer mon CV en 3D</span>
+        <span>Scrollez</span>
       </div>
       <div class="chapter-dots" aria-hidden="true">
         <span class="c-dot" data-dot="0"></span>
@@ -162,6 +191,7 @@
         <span class="c-dot" data-dot="3"></span>
         <span class="c-dot" data-dot="4"></span>
         <span class="c-dot" data-dot="5"></span>
+        <span class="c-dot" data-dot="6"></span>
       </div>
       <div class="scroll-meter" aria-hidden="true">
         <div class="scroll-meter-fill" id="scrollMeterFill"></div>
@@ -169,7 +199,7 @@
     </div>
   </div>
 
-  <!-- Modale de détail immersif quand on clique une carte du CV -->
+  <!-- Modale de détail immersif -->
   <div class="detail-backdrop" id="detailBackdrop" role="dialog" aria-modal="true" aria-label="Détail du parcours">
     <div class="detail-panel">
       <button class="modal-close" id="btnCloseDetail" aria-label="Fermer">✕</button>
@@ -182,13 +212,13 @@
     </div>
   </div>
 
-  <!-- Modale d'édition rapide des coordonnées (localStorage) -->
+  <!-- Modale d'édition rapide des coordonnées (localStorage + copie config GitHub) -->
   <div class="detail-backdrop" id="editBackdrop" role="dialog" aria-modal="true" aria-label="Modifier mes coordonnées">
     <div class="detail-panel edit-panel">
       <button class="modal-close" id="btnCloseEdit" aria-label="Fermer">✕</button>
       <span class="eyebrow">Sauvegarde locale</span>
       <h2>Mes Coordonnées WebGL</h2>
-      <p class="detail-sub">Modifiez vos liens ou numéros : l’immersion téléphone se met à jour instantanément.</p>
+      <p class="detail-sub">Modifiez vos liens ou numéros : vos contacts se mettent à jour instantanément.</p>
       <form id="contactsForm" class="edit-grid">
         <label>Nom complet <input name="fullName" type="text" /></label>
         <label>Email <input name="email" type="email" /></label>
@@ -211,12 +241,13 @@
     </div>
   </div>
 
-  <!-- Piste de scroll (900vh pour parcourir les 6 chapitres sans précipitation) -->
-  <main class="scroll-track" aria-hidden="true"></main>
+  <!-- Piste de scroll pilotée par GSAP ScrollTrigger -->
+  <main class="scroll-track" id="scrollTrack" aria-hidden="true"></main>
 
   <script src="vendor/qrcode.min.js"></script>
-  <script src="sky.js?v=19"></script>
-  <script src="webgl.js?v=19"></script>
-  <script src="app.js?v=19"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="app.js?v=37" defer></script>
 </body>
+
 </html>
