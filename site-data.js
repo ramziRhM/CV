@@ -161,40 +161,141 @@
     return '';
   }
 
-  function compressImageFile(file, maxSide = 960, quality = 0.78) {
+  const RAW_EXT_RE = /\.(cr2|cr3|dng|nef|nrw|arw|srf|sr2|orf|rw2|pef|raf|raw|srw|rwl|erf|3fr)$/i;
+
+  function isRawFile(file) {
+    if (!file) return false;
+    if (RAW_EXT_RE.test(file.name || '')) return true;
+    const t = String(file.type || '').toLowerCase();
+    return t.includes('raw') || t.includes('cr2') || t.includes('cr3') || t.includes('dng') || t.includes('nef') || t.includes('arw');
+  }
+
+  function decodeBlobToCanvas(blob, maxSide, quality) {
     return new Promise((resolve, reject) => {
-      if (!file || !file.type || !file.type.startsWith('image/')) {
-        reject(new Error('Veuillez sélectionner une image valide.'));
-        return;
-      }
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('Lecture du fichier impossible.'));
-      reader.onload = () => {
-        const img = new Image();
-        img.onerror = () => reject(new Error('Format d’image non reconnu.'));
-        img.onload = () => {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        try {
           const ratio = Math.min(1, maxSide / Math.max(img.width, img.height));
           const w = Math.max(1, Math.round(img.width * ratio));
           const h = Math.max(1, Math.round(img.height * ratio));
           const canvas = document.createElement('canvas');
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          try {
-            let dataUrl = canvas.toDataURL('image/webp', quality);
-            if (!dataUrl.startsWith('data:image/webp')) {
-              dataUrl = canvas.toDataURL('image/jpeg', quality);
-            }
-            resolve(dataUrl);
-          } catch (e) {
-            reject(e);
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          let dataUrl = canvas.toDataURL('image/webp', quality);
+          if (!dataUrl.startsWith('data:image/webp')) {
+            dataUrl = canvas.toDataURL('image/jpeg', quality);
           }
-        };
-        img.src = reader.result;
+          resolve({ dataUrl, width: img.width, height: img.height });
+        } catch (err) {
+          reject(err);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
       };
-      reader.readAsDataURL(file);
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('Format d’image non reconnu.'));
+      };
+      img.src = url;
     });
+  }
+
+  /* Extrait les aperçus JPEG intégrés dans les fichiers RAW (Canon 600D .CR2, .DNG, .NEF, .ARW…) */
+  function extractEmbeddedJpegs(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    const len = bytes.length;
+    const candidates = [];
+    let i = 0;
+
+    while (i < len - 4) {
+      // Marqueur SOI JPEG (FF D8 FF) suivi d'un marqueur JPEG valide (E0/E1/E2/DB/C0/C4/FE)
+      if (bytes[i] === 0xFF && bytes[i + 1] === 0xD8 && bytes[i + 2] === 0xFF) {
+        const m = bytes[i + 3];
+        if (m === 0xE0 || m === 0xE1 || m === 0xE2 || m === 0xDB || m === 0xC0 || m === 0xC4 || m === 0xFE) {
+          // Cherche la fin du JPEG (EOI : FF D9) en sautant intelligemment les segments structurés
+          let j = i + 4;
+          let foundEnd = -1;
+          let inEntropy = false;
+          while (j < len - 1) {
+            if (!inEntropy) {
+              if (bytes[j] !== 0xFF) { j++; continue; }
+              while (j < len - 1 && bytes[j + 1] === 0xFF) j++;
+              if (j >= len - 1) break;
+              const marker = bytes[j + 1];
+              if (marker === 0xD9) { foundEnd = j + 2; break; }
+              if (marker === 0xD8) { break; }
+              if (marker === 0xDA) { // SOS -> début des données compressées
+                if (j + 3 >= len) break;
+                const segLen = (bytes[j + 2] << 8) | bytes[j + 3];
+                j += 2 + segLen;
+                inEntropy = true;
+                continue;
+              }
+              if (marker === 0x00 || (marker >= 0xD0 && marker <= 0xD7) || marker === 0x01) {
+                j += 2;
+                continue;
+              }
+              if (j + 3 >= len) break;
+              const segLen = (bytes[j + 2] << 8) | bytes[j + 3];
+              if (segLen < 2) break;
+              j += 2 + segLen;
+            } else {
+              if (bytes[j] === 0xFF) {
+                const next = bytes[j + 1];
+                if (next === 0xD9) { foundEnd = j + 2; break; }
+                if (next === 0x00 || (next >= 0xD0 && next <= 0xD7)) {
+                  j += 2;
+                  continue;
+                }
+                if (next === 0xFF) { j++; continue; }
+              }
+              j++;
+            }
+          }
+          if (foundEnd > i + 10000) { // ignore les minuscules miniatures < 10 Ko sauf si rien d'autre
+            candidates.push({ start: i, end: foundEnd, size: foundEnd - i });
+          } else if (foundEnd > i + 2048) {
+            candidates.push({ start: i, end: foundEnd, size: foundEnd - i });
+          }
+          i = foundEnd > i ? foundEnd : i + 3;
+          continue;
+        }
+      }
+      i++;
+    }
+    return candidates.sort((a, b) => b.size - a.size);
+  }
+
+  async function compressImageFile(file, maxSide = 960, quality = 0.78) {
+    if (!file) throw new Error('Aucun fichier sélectionné.');
+    const raw = isRawFile(file);
+    const isStandardImg = file.type && file.type.startsWith('image/') && !raw;
+
+    if (isStandardImg) {
+      try {
+        const res = await decodeBlobToCanvas(file, maxSide, quality);
+        return res.dataUrl;
+      } catch (_) {
+        // Certains navigateurs taggent .CR2/.DNG comme image/x-canon-cr2 -> on tente l'extraction RAW ci-dessous
+      }
+    }
+
+    if (raw || (file.type && file.type.startsWith('image/'))) {
+      const buf = await file.arrayBuffer();
+      const jpegs = extractEmbeddedJpegs(buf);
+      for (const cand of jpegs.slice(0, 4)) {
+        try {
+          const slice = new Blob([buf.slice(cand.start, cand.end)], { type: 'image/jpeg' });
+          const res = await decodeBlobToCanvas(slice, maxSide, quality);
+          if (res && res.width >= 300) return res.dataUrl;
+        } catch (_) {}
+      }
+      throw new Error('Aucun aperçu JPEG exploitable dans ce fichier RAW. Exportez-le en JPG ou WebP (Lightroom, Canon DPP ou Snapseed) puis réimportez-le.');
+    }
+
+    throw new Error('Veuillez sélectionner une image (JPG, PNG, WebP) ou un fichier RAW compatible (.CR2, .DNG, .NEF, .ARW).');
   }
 
   function sanitizeUrl(url) {

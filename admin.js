@@ -216,13 +216,16 @@
     pendingImageDataUrl = '';
     if (!file) { wrap.classList.add('hidden'); return; }
     try {
-      info.textContent = 'Compression en cours…';
+      const isRaw = /\.(cr2|cr3|dng|nef|nrw|arw|orf|rw2|pef|raf|raw)$/i.test(file.name || '');
+      info.textContent = isRaw ? 'Extraction de l’aperçu JPEG du RAW & compression…' : 'Compression en cours…';
       wrap.classList.remove('hidden');
       const dataUrl = await SD.compressImageFile(file, 960, 0.78);
       pendingImageDataUrl = dataUrl;
       img.src = dataUrl;
       const kb = Math.round((dataUrl.length * 0.75) / 1024);
-      info.textContent = `Prête ! Taille optimisée : ~${kb} Ko`;
+      info.textContent = isRaw
+        ? `RAW converti depuis l’aperçu HD ! Taille optimisée : ~${kb} Ko`
+        : `Prête ! Taille optimisée : ~${kb} Ko`;
     } catch (err) {
       wrap.classList.add('hidden');
       showToast(`⚠ ${err.message}`);
